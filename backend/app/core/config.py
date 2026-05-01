@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "知行工作台"
     APP_VERSION: str = "0.1.0"
     DEBUG: bool = True
+    LOG_LEVEL: str = "INFO"
 
     # ============== LLM API 配置 ==============
     # 主选：mimo-v2.5-pro
