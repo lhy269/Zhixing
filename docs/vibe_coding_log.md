@@ -50,3 +50,56 @@ GET /api/test/embedding → {"status":"success","dimension":1536,...}
   - 创建 Workspace Service
   - 创建 Workspace API Routes
   - 实现 CRUD 接口（创建、查询、更新、删除工作区）
+
+---
+
+## [文档更新] 项目设计说明更新 - 2026-06-03 16:30
+
+### 更新内容
+老公更新了《知行工作台_项目设计说明.md》，新增以下重要内容：
+
+#### 1. 架构增强
+- **Reasoning & Planning Layer**：ReAct-style observe-think-act loop、Structured Reasoning Summary（不暴露原始 CoT）、Self-consistency for high-risk planning
+- **MCP-style Tool Server / Tool Registry**：将工具封装为可插拔组件
+
+#### 2. 新增 Phase
+- **Phase 7：记忆层、MCP 工具服务与推理策略**
+  - WorkflowSession 短期状态
+  - MemoryEvent / UserMemory
+  - MemoryExtractorNode
+  - MCP-style Tool Registry
+  - ReAct-style 节点执行模板
+  - self-consistency 可选策略
+  - 结构化推理摘要保存
+- **Phase 8：运行轨迹与评测**（原 Phase 7 变为 Phase 8）
+
+#### 3. 新增 API 路由
+- **10.6 Memory API**：workflow-session、memory-events、user-memories
+- **10.7 MCP Tools API**：tools 列表、工具详情、工具调用
+
+#### 4. 新增安全边界
+- **13.4 推理与记忆边界**：不展示或保存模型原始 CoT、记忆置信度、用户可删除错误记忆
+- **13.5 工具调用边界**：Tool Registry 注册、参数校验、ToolCall 记录
+
+#### 5. 新增面试追问
+- Q7: 为什么要设计 MCP-style Tool Server？
+- Q8: 是否使用 ReAct 和 Self-consistency？
+- Q9: 如何处理 CoT？
+
+#### 6. 简历新增 bullet
+- 7. 设计 Workspace-based Memory Layer
+- 8. 设计 MCP-style Tool Registry
+
+#### 7. 开发优先级更新
+新增 3 项：
+- 13. WorkflowSession / MemoryEvent / UserMemory
+- 14. MCP-style Tool Registry
+- 15. ReAct-style planning 与 self-consistency 策略
+
+### 关键决策
+- V1 阶段先实现核心闭环（Phase 0-6），Phase 7-8 后续补充
+- 记忆层和 MCP 工具服务是架构增强，不影响基础功能开发
+- ReAct 和 self-consistency 是高风险节点的可选策略，简单任务不需要
+
+### 下一步
+- 继续 Phase 1：工作区与项目状态（Workspace CRUD）
