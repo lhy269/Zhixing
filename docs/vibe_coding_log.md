@@ -156,3 +156,88 @@ conda run -n Zhixing python preflight_check.py
 
 ### 下一步
 - 继续 Phase 1：工作区与项目状态（Workspace CRUD）
+
+---
+
+## [Phase 0] 后端基础结构 - 2026-06-03 17:30
+
+### 完成内容
+- ✅ 创建后端目录结构（api/routes、models、schemas、repositories、services、agents、tools、prompts）
+- ✅ 为所有目录创建 `__init__.py`
+- ✅ 创建 `.env.example` 环境变量模板（API Key 已脱敏）
+- ✅ 创建 `core/logging.py` 统一日志配置
+- ✅ 创建 `core/exceptions.py` 自定义业务异常
+- ✅ 更新 `config.py` 添加 `LOG_LEVEL` 配置
+- ✅ 更新 `.env` 添加 `LOG_LEVEL=INFO`
+- ✅ 运行 preflight_check.py 验证通过
+
+### 新增文件清单
+| 文件 | 职责 |
+|---|---|
+| `app/api/__init__.py` | API 模块初始化 |
+| `app/api/routes/__init__.py` | 路由模块初始化 |
+| `app/models/__init__.py` | 数据模型模块初始化 |
+| `app/schemas/__init__.py` | Pydantic Schema 模块初始化 |
+| `app/repositories/__init__.py` | 数据仓库模块初始化 |
+| `app/services/__init__.py` | 业务服务模块初始化 |
+| `app/agents/__init__.py` | Agent 模块初始化 |
+| `app/tools/__init__.py` | 工具模块初始化 |
+| `app/prompts/__init__.py` | Prompt 模块初始化 |
+| `.env.example` | 环境变量模板 |
+| `app/core/logging.py` | 日志配置模块 |
+| `app/core/exceptions.py` | 自定义异常模块 |
+
+### 修改文件清单
+| 文件 | 修改内容 |
+|---|---|
+| `app/core/config.py` | 添加 `LOG_LEVEL` 配置项 |
+| `app/core/__init__.py` | 添加 logging 和 exceptions 导入 |
+| `.env` | 添加 `LOG_LEVEL=INFO` |
+
+### 后端目录结构
+```
+backend/
+├── run.py
+├── requirements.txt
+├── .env
+├── .env.example
+├── preflight_check.py
+└── app/
+    ├── main.py
+    ├── api/
+    │   ├── __init__.py
+    │   └── routes/
+    │       └── __init__.py
+    ├── core/
+    │   ├── __init__.py
+    │   ├── config.py
+    │   ├── llm.py
+    │   ├── logging.py
+    │   └── exceptions.py
+    ├── db/
+    │   ├── __init__.py
+    │   ├── session.py
+    │   └── base.py
+    ├── models/
+    │   └── __init__.py
+    ├── schemas/
+    │   └── __init__.py
+    ├── repositories/
+    │   └── __init__.py
+    ├── services/
+    │   └── __init__.py
+    ├── agents/
+    │   └── __init__.py
+    ├── tools/
+    │   └── __init__.py
+    └── prompts/
+        └── __init__.py
+```
+
+### 分层规则
+```
+API Routes → Services → Repositories/Tools → Models
+```
+
+### 下一步
+- Phase 1：工作区与项目状态（Workspace CRUD）
