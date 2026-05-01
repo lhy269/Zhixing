@@ -5,7 +5,9 @@ Paper Service
 """
 
 import uuid
+import shutil
 from typing import List
+from pathlib import Path
 from sqlalchemy.orm import Session
 from ..repositories.paper_repo import PaperRepository
 from ..repositories.workspace_repo import WorkspaceRepository
@@ -15,6 +17,8 @@ from ..schemas.paper_schema import (
     PaperResponse,
     PaperListResponse,
 )
+from ..tools.document.pdf_parser import pdf_parser
+from ..core.config import settings
 from ..core.exceptions import NotFoundException
 
 
@@ -129,3 +133,52 @@ class PaperService:
         if not paper:
             raise NotFoundException("Paper", paper_id)
         self.paper_repo.delete(paper)
+
+    def upload_pdf(self, workspace_id: str, file_content: bytes, filename: str) -> PaperResponse:
+        """
+        上传 PDF 并自动解析元数据
+
+        Args:
+            workspace_id: 工作区 ID
+            file_content: PDF 文件内容
+            filename: 文件名
+
+        Returns:
+            PaperResponse: 创建的论文
+
+        Raises:
+            NotFoundException: 工作区不存在
+        """
+        # 检查工作区是否存在
+        workspace = self.workspace_repo.get_by_id(workspace_id)
+        if not workspace:
+            raise NotFoundException("Workspace", workspace_id)
+
+        # 保存 PDF 文件
+        pdf_dir = Path(settings.PDF_DIR)
+        pdf_dir.mkdir(parents=True, exist_ok=True)
+
+        # 生成唯一文件名
+        file_id = str(uuid.uuid4())[:8]
+        safe_filename = f"{file_id}_{filename}"
+        pdf_path = pdf_dir / safe_filename
+
+        with open(pdf_path, "wb") as f:
+            f.write(file_content)
+
+        # 解析 PDF
+        parsed = pdf_parser.parse(str(pdf_path))
+
+        # 创建论文数据
+        paper_id = str(uuid.uuid4())
+        data = PaperCreate(
+            title=parsed.get("title", filename),
+            authors=parsed.get("authors", []),
+            source="local_pdf",
+            abstract=parsed.get("abstract", ""),
+            pdf_path=str(pdf_path),
+            doi=parsed.get("doi", ""),
+        )
+
+        paper = self.paper_repo.create(data, paper_id, workspace_id)
+        return PaperResponse.model_validate(paper)
