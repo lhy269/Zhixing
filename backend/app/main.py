@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
 from .db.session import engine
 from .db.base import Base
+from .api.routes import workspace_routes
 
 
 # 创建 FastAPI 应用
@@ -28,6 +29,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 注册路由
+app.include_router(workspace_routes.router)
 
 
 @app.on_event("startup")
