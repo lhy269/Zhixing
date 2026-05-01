@@ -1,0 +1,131 @@
+"""
+Paper Service
+
+业务逻辑编排，调用 repository 完成业务。
+"""
+
+import uuid
+from typing import List
+from sqlalchemy.orm import Session
+from ..repositories.paper_repo import PaperRepository
+from ..repositories.workspace_repo import WorkspaceRepository
+from ..schemas.paper_schema import (
+    PaperCreate,
+    PaperUpdate,
+    PaperResponse,
+    PaperListResponse,
+)
+from ..core.exceptions import NotFoundException
+
+
+class PaperService:
+    """论文服务"""
+
+    def __init__(self, db: Session):
+        self.paper_repo = PaperRepository(db)
+        self.workspace_repo = WorkspaceRepository(db)
+
+    def create_paper(self, workspace_id: str, data: PaperCreate) -> PaperResponse:
+        """
+        保存论文元数据
+
+        Args:
+            workspace_id: 工作区 ID
+            data: 论文数据
+
+        Returns:
+            PaperResponse: 创建的论文
+
+        Raises:
+            NotFoundException: 工作区不存在
+        """
+        # 检查工作区是否存在
+        workspace = self.workspace_repo.get_by_id(workspace_id)
+        if not workspace:
+            raise NotFoundException("Workspace", workspace_id)
+
+        paper_id = str(uuid.uuid4())
+        paper = self.paper_repo.create(data, paper_id, workspace_id)
+        return PaperResponse.model_validate(paper)
+
+    def get_paper(self, paper_id: str) -> PaperResponse:
+        """
+        查询论文详情
+
+        Args:
+            paper_id: 论文 ID
+
+        Returns:
+            PaperResponse: 论文详情
+
+        Raises:
+            NotFoundException: 论文不存在
+        """
+        paper = self.paper_repo.get_by_id(paper_id)
+        if not paper:
+            raise NotFoundException("Paper", paper_id)
+        return PaperResponse.model_validate(paper)
+
+    def list_papers(
+        self, workspace_id: str, skip: int = 0, limit: int = 100
+    ) -> PaperListResponse:
+        """
+        查询某个工作区下的文献列表
+
+        Args:
+            workspace_id: 工作区 ID
+            skip: 跳过数量
+            limit: 限制数量
+
+        Returns:
+            PaperListResponse: 论文列表
+
+        Raises:
+            NotFoundException: 工作区不存在
+        """
+        # 检查工作区是否存在
+        workspace = self.workspace_repo.get_by_id(workspace_id)
+        if not workspace:
+            raise NotFoundException("Workspace", workspace_id)
+
+        papers = self.paper_repo.get_by_workspace(workspace_id, skip, limit)
+        total = self.paper_repo.count_by_workspace(workspace_id)
+        return PaperListResponse(
+            total=total,
+            items=[PaperResponse.model_validate(p) for p in papers],
+        )
+
+    def update_paper(self, paper_id: str, data: PaperUpdate) -> PaperResponse:
+        """
+        更新论文
+
+        Args:
+            paper_id: 论文 ID
+            data: 更新数据
+
+        Returns:
+            PaperResponse: 更新后的论文
+
+        Raises:
+            NotFoundException: 论文不存在
+        """
+        paper = self.paper_repo.get_by_id(paper_id)
+        if not paper:
+            raise NotFoundException("Paper", paper_id)
+        updated = self.paper_repo.update(paper, data)
+        return PaperResponse.model_validate(updated)
+
+    def delete_paper(self, paper_id: str) -> None:
+        """
+        删除论文
+
+        Args:
+            paper_id: 论文 ID
+
+        Raises:
+            NotFoundException: 论文不存在
+        """
+        paper = self.paper_repo.get_by_id(paper_id)
+        if not paper:
+            raise NotFoundException("Paper", paper_id)
+        self.paper_repo.delete(paper)

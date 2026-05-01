@@ -1,0 +1,70 @@
+"""
+Paper Pydantic Schema
+
+定义 Paper 的输入输出结构。
+"""
+
+from datetime import datetime
+from typing import List, Optional
+from pydantic import BaseModel, Field
+
+
+class PaperCreate(BaseModel):
+    """保存论文元数据请求"""
+    title: str = Field(..., min_length=1, max_length=500, description="论文标题")
+    authors: List[str] = Field(default_factory=list, description="作者列表")
+    published_date: Optional[str] = Field(None, description="发布日期")
+    source: Optional[str] = Field(None, description="来源: local_pdf/arxiv/semantic_scholar/crossref")
+    abstract: Optional[str] = Field(None, description="摘要")
+    url: Optional[str] = Field(None, description="论文链接")
+    pdf_path: Optional[str] = Field(None, description="本地 PDF 路径")
+    doi: Optional[str] = Field(None, description="DOI")
+    citation_count: int = Field(0, description="引用数量")
+    tags: List[str] = Field(default_factory=list, description="标签列表")
+    is_selected: bool = Field(False, description="是否标记为重点文献")
+    relevance: Optional[str] = Field(None, description="与当前工作区的相关性说明")
+
+
+class PaperUpdate(BaseModel):
+    """更新论文请求"""
+    title: Optional[str] = Field(None, min_length=1, max_length=500, description="论文标题")
+    authors: Optional[List[str]] = Field(None, description="作者列表")
+    published_date: Optional[str] = Field(None, description="发布日期")
+    source: Optional[str] = Field(None, description="来源")
+    abstract: Optional[str] = Field(None, description="摘要")
+    url: Optional[str] = Field(None, description="论文链接")
+    pdf_path: Optional[str] = Field(None, description="本地 PDF 路径")
+    doi: Optional[str] = Field(None, description="DOI")
+    citation_count: Optional[int] = Field(None, description="引用数量")
+    tags: Optional[List[str]] = Field(None, description="标签列表")
+    is_selected: Optional[bool] = Field(None, description="是否标记为重点文献")
+    relevance: Optional[str] = Field(None, description="与当前工作区的相关性说明")
+
+
+class PaperResponse(BaseModel):
+    """论文响应"""
+    id: str = Field(..., description="论文 ID")
+    workspace_id: str = Field(..., description="工作区 ID")
+    title: str = Field(..., description="论文标题")
+    authors: List[str] = Field(default_factory=list, description="作者列表")
+    published_date: Optional[str] = Field(None, description="发布日期")
+    source: Optional[str] = Field(None, description="来源")
+    abstract: Optional[str] = Field(None, description="摘要")
+    url: Optional[str] = Field(None, description="论文链接")
+    pdf_path: Optional[str] = Field(None, description="本地 PDF 路径")
+    doi: Optional[str] = Field(None, description="DOI")
+    citation_count: int = Field(0, description="引用数量")
+    tags: List[str] = Field(default_factory=list, description="标签列表")
+    is_selected: bool = Field(False, description="是否标记为重点文献")
+    relevance: Optional[str] = Field(None, description="与当前工作区的相关性说明")
+    created_at: datetime = Field(..., description="创建时间")
+    updated_at: datetime = Field(..., description="更新时间")
+
+    class Config:
+        from_attributes = True
+
+
+class PaperListResponse(BaseModel):
+    """论文列表响应"""
+    total: int = Field(..., description="总数")
+    items: List[PaperResponse] = Field(..., description="论文列表")
