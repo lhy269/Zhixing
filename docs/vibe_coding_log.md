@@ -241,3 +241,62 @@ API Routes → Services → Repositories/Tools → Models
 
 ### 下一步
 - Phase 1：工作区与项目状态（Workspace CRUD）
+
+---
+
+## [Phase 1] Workspace CRUD - 2026-06-03 17:05
+
+### 完成内容
+- ✅ 创建 Workspace 数据模型（SQLAlchemy ORM）
+- ✅ 创建 Workspace Pydantic Schema（输入输出结构）
+- ✅ 创建 Workspace Repository（数据库读写）
+- ✅ 创建 Workspace Service（业务逻辑）
+- ✅ 创建 Workspace API Routes（HTTP接口）
+- ✅ 注册路由到 main.py
+- ✅ 测试所有 CRUD 接口
+
+### 新增文件清单
+| 文件 | 职责 | 行数 |
+|---|---|---|
+| `app/models/workspace.py` | SQLAlchemy ORM 模型 | ~45行 |
+| `app/schemas/workspace_schema.py` | Pydantic 输入输出结构 | ~70行 |
+| `app/repositories/workspace_repo.py` | 数据库读写操作 | ~100行 |
+| `app/services/workspace_service.py` | 业务逻辑编排 | ~100行 |
+| `app/api/routes/workspace_routes.py` | HTTP 接口 | ~110行 |
+
+### 修改文件清单
+| 文件 | 修改内容 |
+|---|---|
+| `app/main.py` | 注册 workspace_routes |
+
+### API 接口
+| 方法 | 路径 | 说明 | 测试结果 |
+|---|---|---|---|
+| POST | /api/workspaces | 创建工作区 | ✓ 201 |
+| GET | /api/workspaces | 查询列表 | ✓ 200 |
+| GET | /api/workspaces/{id} | 查询详情 | ✓ 200 |
+| PATCH | /api/workspaces/{id} | 更新工作区 | ✓ 200 |
+| DELETE | /api/workspaces/{id} | 删除工作区 | ✓ 204 |
+
+### 分层调用链
+```
+workspace_routes.py (API层)
+    ↓ 调用
+workspace_service.py (Service层)
+    ↓ 调用
+workspace_repo.py (Repository层)
+    ↓ 操作
+workspace.py (Model层)
+```
+
+### 验收标准
+- ✅ 数据库表创建成功
+- ✅ 创建工作区返回 201
+- ✅ 查询列表返回正确数据
+- ✅ 查询详情返回正确数据
+- ✅ 更新工作区返回更新后数据
+- ✅ 删除工作区返回 204
+- ✅ 不存在的 ID 返回 404
+
+### 下一步
+- Phase 1 继续：文献检索与 PDF 入库（Paper 模块）
