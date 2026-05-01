@@ -300,3 +300,50 @@ workspace.py (Model层)
 
 ### 下一步
 - Phase 1 继续：文献检索与 PDF 入库（Paper 模块）
+
+---
+
+## [Phase 1] Paper 数据模型 - 2026-06-03 17:27
+
+### 完成内容
+- ✅ 创建 Paper 数据模型（SQLAlchemy ORM）
+- ✅ 创建 Paper Pydantic Schema（输入输出结构）
+- ✅ 创建 Paper Repository（数据库读写）
+- ✅ 创建 Paper Service（业务逻辑）
+- ✅ 创建 Paper API Routes（HTTP接口）
+- ✅ 注册路由到 main.py
+- ✅ 复制 5 篇样例论文到 uploads/pdfs/
+- ✅ 测试所有 CRUD 接口
+
+### 新增文件清单
+| 文件 | 职责 | 行数 |
+|---|---|---|
+| `app/models/paper.py` | SQLAlchemy ORM 模型 | ~60行 |
+| `app/schemas/paper_schema.py` | Pydantic 输入输出结构 | ~100行 |
+| `app/repositories/paper_repo.py` | 数据库读写操作 | ~120行 |
+| `app/services/paper_service.py` | 业务逻辑编排 | ~100行 |
+| `app/api/routes/paper_routes.py` | HTTP 接口 | ~120行 |
+
+### 修改文件清单
+| 文件 | 修改内容 |
+|---|---|
+| `app/main.py` | 注册 paper_routes |
+
+### API 接口
+| 方法 | 路径 | 说明 | 测试结果 |
+|---|---|---|---|
+| POST | /api/workspaces/{id}/papers | 保存论文元数据 | ✓ 201 |
+| GET | /api/workspaces/{id}/papers | 查询文献列表 | ✓ 200 |
+| GET | /api/papers/{id} | 查询论文详情 | ✓ 200 |
+| PATCH | /api/papers/{id} | 更新论文 | ✓ 200 |
+| DELETE | /api/papers/{id} | 删除论文 | ✓ 204 |
+
+### 样例论文
+- A Review of Fault Detecting Devices for Belt Conveyor Idlers.pdf
+- An open dataset of φ-OTDR events with two classification models as baselines.pdf
+- Comprehensive Dataset for Event Classification Using Distributed Acoustic Sensing (DAS) Systems.pdf
+- Current Status of Belt Conveyor Fault Monitoring.pdf
+- Deep Learning Algorithms for Bearing Fault.pdf
+
+### 下一步
+- Phase 2：文献搜索（arXiv API）
