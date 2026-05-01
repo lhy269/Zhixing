@@ -1,0 +1,115 @@
+"""
+知行工作台 FastAPI 主应用入口
+
+配置 FastAPI 应用、路由、中间件等。
+"""
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from .core.config import settings
+from .db.session import engine
+from .db.base import Base
+
+
+# 创建 FastAPI 应用
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description="面向知识研发流程的交互式 Agent 工作台",
+    docs_url="/docs",  # Swagger UI 地址
+    redoc_url="/redoc",  # ReDoc 地址
+)
+
+# 配置 CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # 开发阶段允许所有来源
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.on_event("startup")
+async def startup_event():
+    """应用启动时执行"""
+    # 创建数据库表
+    Base.metadata.create_all(bind=engine)
+    print(f"✅ {settings.APP_NAME} v{settings.APP_VERSION} 启动成功")
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """应用关闭时执行"""
+    print(f"👋 {settings.APP_NAME} 已关闭")
+
+
+@app.get("/")
+async def root():
+    """根路径"""
+    return {
+        "name": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "status": "running",
+        "docs": "/docs",
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """健康检查"""
+    return {"status": "healthy"}
+
+
+@app.get("/api/config")
+async def get_config():
+    """获取当前配置（调试用）"""
+    return {
+        "llm_provider": "mimo",
+        "llm_model": settings.MIMO_MODEL,
+        "embedding_model": settings.EMBEDDING_MODEL,
+        "database": settings.DATABASE_URL,
+    }
+
+
+@app.get("/api/test/llm")
+async def test_llm():
+    """测试 LLM API 调用"""
+    from .core.llm import llm_client
+
+    try:
+        response = llm_client.chat(
+            messages=[{"role": "user", "content": "你好，请用一句话介绍自己"}],
+            max_tokens=100,
+        )
+        return {
+            "status": "success",
+            "provider": llm_client.provider,
+            "model": llm_client.model,
+            "response": response,
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+        }
+
+
+@app.get("/api/test/embedding")
+async def test_embedding():
+    """测试 Embedding API 调用"""
+    from .core.llm import embedding_client
+
+    try:
+        embedding = embedding_client.embed("Hello world")
+        return {
+            "status": "success",
+            "model": embedding_client.model,
+            "dimension": len(embedding),
+            "first_5_values": embedding[:5],
+        }
+    except Exception as e:
+        return {
+            "status": "error",
+            "error": str(e),
+        }
