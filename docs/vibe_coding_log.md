@@ -103,3 +103,56 @@ GET /api/test/embedding → {"status":"success","dimension":1536,...}
 
 ### 下一步
 - 继续 Phase 1：工作区与项目状态（Workspace CRUD）
+
+---
+
+## [工具] Preflight Check 脚本 - 2026-06-03 16:45
+
+### 完成内容
+- ✅ 创建 `backend/preflight_check.py` 启动前配置检查脚本
+- ✅ 实现 19 项检查（1 项跳过）
+- ✅ 所有检查通过
+
+### 检查项列表
+| # | 检查项 | 状态 |
+|---|---|---|
+| 1 | Python Version (3.10+) | ✓ |
+| 2 | Node.js Version | ✓ |
+| 3 | .env Config | ✓ |
+| 4 | MIMO API Key (masked) | ✓ |
+| 5 | OpenAI API Key (masked) | ✓ |
+| 6 | Embedding API Key (masked) | ✓ |
+| 7 | Database Connection | ✓ |
+| 8 | Directory UPLOAD_DIR | ✓ |
+| 9 | Directory PDF_DIR | ✓ |
+| 10 | Directory TEMPLATE_DIR | ✓ |
+| 11 | Directory EXPORT_DIR | ✓ |
+| 12 | Chat Model callable | ✓ |
+| 13 | Embedding Model callable | ✓ |
+| 14 | ChromaDB functional | ✓ |
+| 15 | arXiv API accessible | ✓ |
+| 16 | Redis | SKIP (未配置) |
+| 17 | CORS Config | ✓ |
+| 18 | /health Endpoint | ✓ |
+| 19 | Log Security | ✓ |
+
+### 遇到的问题
+1. **openai 库 proxies 参数问题**：旧版本 openai (1.3.7) 与新版 httpx (0.28+) 不兼容，升级到 openai 2.40.0 解决
+2. **ChromaDB NumPy 2.0 不兼容**：旧版本 chromadb (0.4.18) 与 NumPy 2.0 不兼容，升级到 chromadb 1.5.9 解决
+3. **arXiv API 502 错误**：服务器临时问题，脚本已做容错处理
+4. **conda run 编码问题**：中文输出会导致 GBK 编码错误，改用英文输出
+
+### 关键决策
+- API Key 只显示脱敏格式（如 `tp-c29***yflj`），不打印真实值
+- Redis 未配置时只提示跳过，不报错
+- arXiv API 502/503 视为临时问题，不算检查失败
+- 使用英文输出避免 Windows GBK 编码问题
+
+### 运行方式
+```bash
+cd backend
+conda run -n Zhixing python preflight_check.py
+```
+
+### 下一步
+- 继续 Phase 1：工作区与项目状态（Workspace CRUD）
