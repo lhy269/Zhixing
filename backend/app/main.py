@@ -40,6 +40,26 @@ async def startup_event():
     """应用启动时执行"""
     # 创建数据库表
     Base.metadata.create_all(bind=engine)
+
+    # 创建默认工作区（如果不存在）
+    from .db.session import SessionLocal
+    from .repositories.workspace_repo import WorkspaceRepository
+    from .schemas.workspace_schema import WorkspaceCreate
+
+    db = SessionLocal()
+    try:
+        repo = WorkspaceRepository(db)
+        default_workspace = repo.get_by_id("default")
+        if not default_workspace:
+            data = WorkspaceCreate(
+                name="默认工作区",
+                description="系统默认工作区，用于存放上传的文献",
+            )
+            repo.create(data, "default")
+            print("✅ 默认工作区已创建")
+    finally:
+        db.close()
+
     print(f"✅ {settings.APP_NAME} v{settings.APP_VERSION} 启动成功")
 
 

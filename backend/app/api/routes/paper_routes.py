@@ -21,6 +21,35 @@ router = APIRouter(tags=["papers"])
 
 
 @router.post(
+    "/api/papers/upload",
+    response_model=PaperUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_pdf_default(
+    file: UploadFile = File(..., description="PDF 文件"),
+    db: Session = Depends(get_db),
+):
+    """
+    上传 PDF 并自动解析元数据（使用默认工作区）
+
+    - **file**: PDF 文件
+    """
+    # 验证文件类型
+    if not file.filename.endswith(".pdf"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only PDF files are allowed"
+        )
+
+    service = PaperService(db)
+    try:
+        content = await file.read()
+        return service.upload_pdf("default", content, file.filename)
+    except NotFoundException as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=e.message)
+
+
+@router.post(
     "/api/workspaces/{workspace_id}/papers/upload",
     response_model=PaperUploadResponse,
     status_code=status.HTTP_201_CREATED,
@@ -31,7 +60,7 @@ async def upload_pdf(
     db: Session = Depends(get_db),
 ):
     """
-    上传 PDF 并自动解析元数据
+    上传 PDF 并自动解析元数据（指定工作区）
 
     - **workspace_id**: 工作区 ID
     - **file**: PDF 文件
