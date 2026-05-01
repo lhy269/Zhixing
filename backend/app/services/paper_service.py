@@ -6,7 +6,7 @@ Paper Service
 
 import uuid
 import shutil
-from typing import List
+from typing import List, Dict, Any
 from pathlib import Path
 from sqlalchemy.orm import Session
 from ..repositories.paper_repo import PaperRepository
@@ -16,8 +16,9 @@ from ..schemas.paper_schema import (
     PaperUpdate,
     PaperResponse,
     PaperListResponse,
+    PaperUploadResponse,
 )
-from ..tools.document.pdf_parser import pdf_parser
+from ..agents.agent import agent
 from ..core.config import settings
 from ..core.exceptions import NotFoundException
 
@@ -134,7 +135,7 @@ class PaperService:
             raise NotFoundException("Paper", paper_id)
         self.paper_repo.delete(paper)
 
-    def upload_pdf(self, workspace_id: str, file_content: bytes, filename: str) -> PaperResponse:
+    def upload_pdf(self, workspace_id: str, file_content: bytes, filename: str) -> PaperUploadResponse:
         """
         上传 PDF 并自动解析元数据
 
@@ -144,7 +145,7 @@ class PaperService:
             filename: 文件名
 
         Returns:
-            PaperResponse: 创建的论文
+            PaperUploadResponse: 创建的论文（包含 tool_called）
 
         Raises:
             NotFoundException: 工作区不存在
@@ -166,8 +167,11 @@ class PaperService:
         with open(pdf_path, "wb") as f:
             f.write(file_content)
 
-        # 解析 PDF
-        parsed = pdf_parser.parse(str(pdf_path))
+        # 通过 Agent 调度工具解析 PDF
+        agent_result = agent.run_tool("pdf_parse_tool", pdf_path=str(pdf_path))
+
+        # 从工具结果中提取数据
+        parsed = agent_result.tool_results[0].get("data", {}) if agent_result.tool_results else {}
 
         # 创建论文数据
         paper_id = str(uuid.uuid4())
@@ -181,4 +185,10 @@ class PaperService:
         )
 
         paper = self.paper_repo.create(data, paper_id, workspace_id)
-        return PaperResponse.model_validate(paper)
+
+        # 构建返回结果（包含 tool_called）
+        return PaperUploadResponse(
+            **PaperResponse.model_validate(paper).model_dump(),
+            tool_called=agent_result.tool_called,
+            tool_results=agent_result.tool_results,
+        )

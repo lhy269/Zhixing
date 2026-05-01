@@ -5,7 +5,7 @@ Paper Pydantic Schema
 """
 
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from pydantic import BaseModel, Field
 
 
@@ -68,3 +68,9 @@ class PaperListResponse(BaseModel):
     """论文列表响应"""
     total: int = Field(..., description="总数")
     items: List[PaperResponse] = Field(..., description="论文列表")
+
+
+class PaperUploadResponse(PaperResponse):
+    """论文上传响应（包含工具调用信息）"""
+    tool_called: List[str] = Field(default_factory=list, description="调用的工具列表")
+    tool_results: List[Dict[str, Any]] = Field(default_factory=list, description="工具执行结果")

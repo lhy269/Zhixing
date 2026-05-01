@@ -13,6 +13,7 @@ from ...schemas.paper_schema import (
     PaperUpdate,
     PaperResponse,
     PaperListResponse,
+    PaperUploadResponse,
 )
 from ...core.exceptions import NotFoundException
 
@@ -21,7 +22,7 @@ router = APIRouter(tags=["papers"])
 
 @router.post(
     "/api/workspaces/{workspace_id}/papers/upload",
-    response_model=PaperResponse,
+    response_model=PaperUploadResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def upload_pdf(

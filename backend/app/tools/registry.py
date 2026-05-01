@@ -1,0 +1,73 @@
+"""
+Tool Registry
+
+工具注册中心，管理所有工具。
+"""
+
+from typing import Dict, List, Optional
+from .base import BaseTool, ToolResult
+
+
+class ToolRegistry:
+    """工具注册中心"""
+
+    def __init__(self):
+        self._tools: Dict[str, BaseTool] = {}
+
+    def register(self, tool: BaseTool) -> None:
+        """
+        注册工具
+
+        Args:
+            tool: 工具实例
+        """
+        self._tools[tool.name] = tool
+
+    def get_tool(self, name: str) -> Optional[BaseTool]:
+        """
+        获取工具
+
+        Args:
+            name: 工具名称
+
+        Returns:
+            Optional[BaseTool]: 工具实例或 None
+        """
+        return self._tools.get(name)
+
+    def list_tools(self) -> List[Dict]:
+        """
+        列出所有工具
+
+        Returns:
+            List[Dict]: 工具 schema 列表
+        """
+        return [tool.to_schema() for tool in self._tools.values()]
+
+    def execute_tool(self, name: str, **kwargs) -> ToolResult:
+        """
+        执行工具
+
+        Args:
+            name: 工具名称
+            **kwargs: 工具参数
+
+        Returns:
+            ToolResult: 工具执行结果
+        """
+        tool = self.get_tool(name)
+        if not tool:
+            return ToolResult(
+                success=False,
+                error=f"Tool not found: {name}",
+                tool_name=name,
+            )
+        return tool.run(**kwargs)
+
+
+# 创建全局工具注册中心
+tool_registry = ToolRegistry()
+
+# 注册工具
+from .document.pdf_parser import pdf_parser_tool
+tool_registry.register(pdf_parser_tool)
