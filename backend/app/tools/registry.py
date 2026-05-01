@@ -70,4 +70,19 @@ tool_registry = ToolRegistry()
 
 # 注册工具
 from .document.pdf_parser import pdf_parser_tool
+from .document.pdf_text_extractor import pdf_text_extractor_tool
+from .document.first_page_metadata_extractor import first_page_metadata_extractor_tool
+from .document.doi_regex_extractor import doi_regex_extractor_tool
+from .document.metadata_merge_tool import metadata_merge_tool
+from .document.validation_tool import validation_tool
+from .document.paper_metadata_pipeline import paper_metadata_pipeline_tool
+from .paper_search.external_metadata_resolver import external_metadata_resolver_tool
+
 tool_registry.register(pdf_parser_tool)
+tool_registry.register(pdf_text_extractor_tool)
+tool_registry.register(first_page_metadata_extractor_tool)
+tool_registry.register(doi_regex_extractor_tool)
+tool_registry.register(metadata_merge_tool)
+tool_registry.register(validation_tool)
+tool_registry.register(paper_metadata_pipeline_tool)
+tool_registry.register(external_metadata_resolver_tool)

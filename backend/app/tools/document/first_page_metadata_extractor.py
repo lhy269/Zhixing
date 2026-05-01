@@ -1,0 +1,364 @@
+"""
+First Page Metadata Extractor
+
+从PDF首页提取标题、作者、摘要等元数据。
+"""
+
+import re
+from typing import Dict, List, Any
+from ..base import BaseTool, ToolResult
+
+
+class FirstPageMetadataExtractorTool(BaseTool):
+    """首页元数据提取工具"""
+
+    name = "first_page_metadata_extractor"
+    description = "从PDF首页提取标题、作者、摘要等元数据"
+    parameters = {
+        "type": "object",
+        "properties": {
+            "first_page_text": {
+                "type": "string",
+                "description": "首页文本"
+            }
+        },
+        "required": ["first_page_text"]
+    }
+
+    def execute(self, first_page_text: str) -> ToolResult:
+        """
+        执行首页元数据提取
+
+        Args:
+            first_page_text: 首页文本
+
+        Returns:
+            ToolResult: 提取结果
+        """
+        try:
+            lines = first_page_text.split('\n')
+            lines = [line.strip() for line in lines if line.strip()]
+
+            # 提取标题（通常是第一行或前几行）
+            title_result = self._extract_title(lines)
+
+            # 提取作者（通常在标题之后）
+            authors_result = self._extract_authors(lines, title_result.get("end_index", 0))
+
+            # 提取摘要
+            abstract_result = self._extract_abstract(lines)
+
+            return ToolResult(
+                success=True,
+                data={
+                    "title": title_result,
+                    "authors": authors_result,
+                    "abstract": abstract_result,
+                },
+                tool_name=self.name,
+            )
+
+        except Exception as e:
+            return ToolResult(
+                success=False,
+                error=str(e),
+                tool_name=self.name,
+            )
+
+    def _extract_title(self, lines: List[str]) -> Dict[str, Any]:
+        """
+        提取标题
+
+        Args:
+            lines: 文本行列表
+
+        Returns:
+            Dict: 标题结果
+        """
+        # 标题通常是第一行或前几行
+        # 规则：
+        # 1. 长度在10-200字符之间
+        # 2. 不包含常见非标题词汇
+        # 3. 不是全大写（可能是作者信息）
+
+        skip_words = [
+            'abstract', 'introduction', 'keywords', 'http', 'doi',
+            'journal', 'conference', 'proceedings', 'ieee', 'springer',
+            'copyright', 'permission', 'authorized', 'licensed',
+            'researchgate', 'publication', 'article in',
+        ]
+
+        title_lines = []
+        end_index = 0
+
+        for i, line in enumerate(lines[:15]):  # 检查前15行
+            line_lower = line.lower()
+
+            # 跳过太短或太长的行
+            if len(line) < 10 or len(line) > 200:
+                continue
+
+            # 跳过包含特定词汇的行
+            if any(word in line_lower for word in skip_words):
+                continue
+
+            # 跳过全大写的行（可能是作者信息）
+            if line.isupper() and len(line) > 20:
+                continue
+
+            # 跳过包含@的行（可能是邮箱）
+            if '@' in line:
+                continue
+
+            # 跳过数字开头的行（可能是页码）
+            if line[0].isdigit():
+                continue
+
+            # 跳过包含CITATIONS、READS、PUBLICATIONS的行
+            if any(word in line for word in ['CITATIONS', 'READS', 'PUBLICATIONS', 'SEE PROFILE']):
+                continue
+
+            # 跳过包含作者机构信息的行
+            if 'University' in line or 'Institute' in line or 'College' in line:
+                continue
+
+            title_lines.append(line)
+            end_index = i + 1
+
+            # 如果标题已经足够长，停止
+            if len(' '.join(title_lines)) > 50:
+                break
+
+        title = ' '.join(title_lines)
+
+        return {
+            "value": title,
+            "evidence": title_lines[0] if title_lines else "",
+            "confidence": 0.8 if title else 0.0,
+            "end_index": end_index,
+        }
+
+    def _extract_authors(self, lines: List[str], start_index: int) -> Dict[str, Any]:
+        """
+        提取作者
+
+        Args:
+            lines: 文本行列表
+            start_index: 开始索引
+
+        Returns:
+            Dict: 作者结果
+        """
+        # 作者通常在标题之后，摘要之前
+        # 规则：
+        # 1. 包含逗号分隔的人名
+        # 2. 可能包含机构信息
+        # 3. 不包含"abstract"等关键词
+
+        authors = []
+        evidence = ""
+        end_index = start_index
+
+        # 从标题结束位置开始查找
+        for i in range(start_index, min(start_index + 20, len(lines))):
+            line = lines[i]
+            line_lower = line.lower()
+
+            # 遇到摘要停止
+            if 'abstract' in line_lower:
+                break
+
+            # 遇到关键词停止
+            if 'keywords' in line_lower:
+                break
+
+            # 跳过包含CITATIONS、READS、PUBLICATIONS的行
+            if any(word in line for word in ['CITATIONS', 'READS', 'PUBLICATIONS', 'SEE PROFILE']):
+                continue
+
+            # 跳过包含机构信息的行
+            if 'University' in line or 'Institute' in line or 'College' in line:
+                continue
+
+            # 检查是否是"X authors:"格式
+            if re.match(r'^\d+\s+authors?:', line_lower):
+                # 提取作者数量
+                author_count = int(re.match(r'^(\d+)', line).group(1))
+                # 从后续行中提取作者
+                authors = self._extract_authors_from_lines(lines, i + 1, author_count)
+                evidence = line
+                end_index = i + 1 + author_count
+                break
+
+            # 检查是否像作者行
+            if self._is_author_line(line):
+                authors = self._parse_authors(line)
+                evidence = line
+                end_index = i + 1
+                break
+
+        return {
+            "value": authors,
+            "evidence": evidence,
+            "confidence": 0.7 if authors else 0.0,
+            "end_index": end_index,
+        }
+
+    def _extract_authors_from_lines(self, lines: List[str], start_index: int, count: int) -> List[str]:
+        """
+        从多行中提取作者
+
+        Args:
+            lines: 文本行列表
+            start_index: 开始索引
+            count: 作者数量
+
+        Returns:
+            List[str]: 作者列表
+        """
+        authors = []
+        for i in range(start_index, min(start_index + count * 2, len(lines))):
+            line = lines[i].strip()
+
+            # 跳过空行
+            if not line:
+                continue
+
+            # 跳过包含机构信息的行
+            if 'University' in line or 'Institute' in line or 'College' in line:
+                continue
+
+            # 跳过包含PUBLICATIONS、CITATIONS的行
+            if 'PUBLICATIONS' in line or 'CITATIONS' in line:
+                continue
+
+            # 跳过SEE PROFILE
+            if 'SEE PROFILE' in line:
+                continue
+
+            # 检查是否是人名（首字母大写，不包含数字）
+            if re.match(r'^[A-Z][a-z]+ [A-Z][a-z]+$', line):
+                authors.append(line)
+
+            # 如果已经找到足够数量的作者，停止
+            if len(authors) >= count:
+                break
+
+        return authors
+
+    def _is_author_line(self, line: str) -> bool:
+        """
+        判断是否是作者行
+
+        Args:
+            line: 文本行
+
+        Returns:
+            bool: 是否是作者行
+        """
+        # 作者行特征：
+        # 1. 包含逗号分隔的人名
+        # 2. 不包含常见非作者词汇
+        # 3. 长度适中
+
+        if len(line) < 5 or len(line) > 300:
+            return False
+
+        # 包含逗号
+        if ',' not in line:
+            return False
+
+        # 不包含常见非作者词汇
+        skip_words = ['abstract', 'introduction', 'keywords', 'http', 'doi']
+        if any(word in line.lower() for word in skip_words):
+            return False
+
+        # 包含人名特征（首字母大写）
+        parts = line.split(',')
+        if len(parts) >= 2:
+            # 检查是否有首字母大写的词
+            has_capitalized = any(part.strip()[0].isupper() for part in parts if part.strip())
+            return has_capitalized
+
+        return False
+
+    def _parse_authors(self, line: str) -> List[str]:
+        """
+        解析作者列表
+
+        Args:
+            line: 作者行
+
+        Returns:
+            List[str]: 作者列表
+        """
+        # 移除机构信息（通常在括号中）
+        line = re.sub(r'\([^)]*\)', '', line)
+
+        # 分割作者
+        authors = [author.strip() for author in line.split(',')]
+
+        # 过滤掉太短的项
+        authors = [author for author in authors if len(author) > 2]
+
+        return authors
+
+    def _extract_abstract(self, lines: List[str]) -> Dict[str, Any]:
+        """
+        提取摘要
+
+        Args:
+            lines: 文本行列表
+
+        Returns:
+            Dict: 摘要结果
+        """
+        # 查找摘要开始位置
+        abstract_start = -1
+        for i, line in enumerate(lines):
+            if 'abstract' in line.lower():
+                abstract_start = i
+                break
+
+        if abstract_start == -1:
+            return {
+                "value": "",
+                "evidence": "",
+                "confidence": 0.0,
+            }
+
+        # 提取摘要内容
+        abstract_lines = []
+        for i in range(abstract_start, len(lines)):
+            line = lines[i]
+
+            # 遇到关键词或介绍停止
+            if i > abstract_start:
+                line_lower = line.lower()
+                if 'keywords' in line_lower or 'introduction' in line_lower:
+                    break
+                if re.match(r'^\d+\.', line):  # 遇到编号章节停止
+                    break
+
+            abstract_lines.append(line)
+
+        abstract = ' '.join(abstract_lines)
+
+        # 清理摘要文本
+        abstract = abstract.replace('Abstract', '').replace('ABSTRACT', '').strip()
+        if abstract.startswith(':') or abstract.startswith('-'):
+            abstract = abstract[1:].strip()
+
+        # 限制长度
+        if len(abstract) > 1000:
+            abstract = abstract[:1000] + '...'
+
+        return {
+            "value": abstract,
+            "evidence": abstract_lines[0] if abstract_lines else "",
+            "confidence": 0.8 if abstract else 0.0,
+        }
+
+
+# 创建全局实例
+first_page_metadata_extractor_tool = FirstPageMetadataExtractorTool()

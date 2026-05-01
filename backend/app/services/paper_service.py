@@ -167,8 +167,8 @@ class PaperService:
         with open(pdf_path, "wb") as f:
             f.write(file_content)
 
-        # 通过 Agent 调度工具解析 PDF
-        agent_result = agent.run_tool("pdf_parse_tool", pdf_path=str(pdf_path))
+        # 通过 Agent 调度工具解析 PDF（使用新的pipeline）
+        agent_result = agent.run_tool("paper_metadata_pipeline", pdf_path=str(pdf_path))
 
         # 从工具结果中提取数据
         parsed = agent_result.tool_results[0].get("data", {}) if agent_result.tool_results else {}
@@ -178,7 +178,7 @@ class PaperService:
         data = PaperCreate(
             title=parsed.get("title", filename),
             authors=parsed.get("authors", []),
-            source="local_pdf",
+            source=parsed.get("source", "") or "local_pdf",
             abstract=parsed.get("abstract", ""),
             pdf_path=str(pdf_path),
             doi=parsed.get("doi", ""),
