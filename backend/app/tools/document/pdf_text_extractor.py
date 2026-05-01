@@ -101,26 +101,37 @@ class PDFTextExtractorTool(BaseTool):
             str: 清理后的文本
         """
         # 处理HTML实体
-        text = re.sub(r'&#x([0-9A-Fa-f]+);', lambda chr: chr(int(chr.group(1), 16)), text)
+        text = re.sub(r'&#x([0-9A-Fa-f]+);', lambda m: chr(int(m.group(1), 16)), text)
 
-        # 处理Unicode替换字符
-        text = text.replace('�', '')
-
-        # 处理常见的特殊字符
+        # 处理常见的特殊字符（先替换，再移除其他Unicode替换字符）
         replacements = {
-            'ϕ': 'φ',  # Greek phi
-            'φ': 'φ',  # Greek phi variant
-            '–': '-',  # En dash
-            '—': '--', # Em dash
-            '‘': "'",  # Left single quote
-            '’': "'",  # Right single quote
-            '“': '"',  # Left double quote
-            '”': '"',  # Right double quote
+            # Greek letters - replace with ASCII
+            'ϕ': 'phi',  # Greek phi (U+03D5)
+            'φ': 'phi',  # Greek phi (U+03C6)
+            'Φ': 'Phi',  # Greek capital Phi
+            # Dashes and quotes
+            '–': '-',   # En dash
+            '—': '--',  # Em dash
+            '—': '--',  # Em dash (U+2014)
+            '–': '-',   # En dash (U+2013)
+            '‘': "'",   # Left single quote
+            '’': "'",   # Right single quote
+            '“': '"',   # Left double quote
+            '”': '"',   # Right double quote
             '…': '...', # Ellipsis
+            # Latin ligatures
+            'ﬂ': 'fl',  # Latin small ligature fl
+            'ﬁ': 'fi',  # Latin small ligature fi
         }
 
         for old, new in replacements.items():
             text = text.replace(old, new)
+
+        # 处理Unicode替换字符（U+FFFD）
+        # 如果出现在"for"后面，可能是Greek phi
+        text = re.sub(r'for\s*�', 'for phi', text)
+        # 其他情况移除
+        text = text.replace('�', '')
 
         # 移除控制字符（保留换行符和制表符）
         text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)

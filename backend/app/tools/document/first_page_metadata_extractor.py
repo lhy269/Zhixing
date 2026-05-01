@@ -45,6 +45,9 @@ class FirstPageMetadataExtractorTool(BaseTool):
             # 提取作者（通常在标题之后）
             authors_result = self._extract_authors(lines, title_result.get("end_index", 0))
 
+            # 提取发布日期
+            date_result = self._extract_published_date(lines)
+
             # 提取摘要
             abstract_result = self._extract_abstract(lines)
 
@@ -53,6 +56,7 @@ class FirstPageMetadataExtractorTool(BaseTool):
                 data={
                     "title": title_result,
                     "authors": authors_result,
+                    "published_date": date_result,
                     "abstract": abstract_result,
                 },
                 tool_name=self.name,
@@ -180,6 +184,10 @@ class FirstPageMetadataExtractorTool(BaseTool):
             if 'University' in line or 'Institute' in line or 'College' in line:
                 continue
 
+            # 跳过包含Member, IEEE的行
+            if 'Member, IEEE' in line or 'Member IEEE' in line:
+                continue
+
             # 检查是否是"X authors:"格式
             if re.match(r'^\d+\s+authors?:', line_lower):
                 # 提取作者数量
@@ -190,12 +198,32 @@ class FirstPageMetadataExtractorTool(BaseTool):
                 end_index = i + 1 + author_count
                 break
 
-            # 检查是否像作者行
-            if self._is_author_line(line):
-                authors = self._parse_authors(line)
+            # 检查是否是人名格式（首字母大写，不包含数字）
+            # 支持 "Yujiao Li" 或 "Yujiao Li, Ying Qin, ..." 格式
+            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line):
+                # 可能是多个人名在同一行
+                authors = self._parse_author_line(line)
                 evidence = line
                 end_index = i + 1
-                break
+                # 继续查找下一行是否还有作者
+                continue
+
+            # 检查是否是逗号分隔的人名
+            if ',' in line and re.match(r'^[A-Z][a-z]+', line):
+                # 可能是 "Yujiao Li, Ying Qin, ..." 格式
+                authors.extend(self._parse_author_line(line))
+                evidence = line
+                end_index = i + 1
+                # 继续查找下一行是否还有作者
+                continue
+
+            # 检查是否是单个人名（如 "Yujiao Li"）
+            if re.match(r'^[A-Z][a-z]+ [A-Z][a-z]+$', line):
+                authors.append(line)
+                evidence = line
+                end_index = i + 1
+                # 继续查找下一行是否还有作者
+                continue
 
         return {
             "value": authors,
@@ -203,6 +231,31 @@ class FirstPageMetadataExtractorTool(BaseTool):
             "confidence": 0.7 if authors else 0.0,
             "end_index": end_index,
         }
+
+    def _parse_author_line(self, line: str) -> List[str]:
+        """
+        解析作者行
+
+        Args:
+            line: 作者行
+
+        Returns:
+            List[str]: 作者列表
+        """
+        # 移除 "and" 连接词
+        line = line.replace(' and ', ', ')
+
+        # 分割作者
+        authors = [author.strip() for author in line.split(',')]
+
+        # 过滤掉太短的项和非人名项
+        filtered_authors = []
+        for author in authors:
+            # 检查是否是人名格式
+            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', author):
+                filtered_authors.append(author)
+
+        return filtered_authors
 
     def _extract_authors_from_lines(self, lines: List[str], start_index: int, count: int) -> List[str]:
         """
@@ -217,7 +270,8 @@ class FirstPageMetadataExtractorTool(BaseTool):
             List[str]: 作者列表
         """
         authors = []
-        for i in range(start_index, min(start_index + count * 2, len(lines))):
+        # 扩大搜索范围，确保能找到所有作者
+        for i in range(start_index, min(start_index + count * 4, len(lines))):
             line = lines[i].strip()
 
             # 跳过空行
@@ -236,8 +290,8 @@ class FirstPageMetadataExtractorTool(BaseTool):
             if 'SEE PROFILE' in line:
                 continue
 
-            # 检查是否是人名（首字母大写，不包含数字）
-            if re.match(r'^[A-Z][a-z]+ [A-Z][a-z]+$', line):
+            # 检查是否是人名（首字母大写，不包含数字，2-4个单词）
+            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+){1,3}$', line):
                 authors.append(line)
 
             # 如果已经找到足够数量的作者，停止
@@ -302,6 +356,100 @@ class FirstPageMetadataExtractorTool(BaseTool):
         authors = [author for author in authors if len(author) > 2]
 
         return authors
+
+    def _extract_published_date(self, lines: List[str]) -> Dict[str, Any]:
+        """
+        提取发布日期
+
+        Args:
+            lines: 文本行列表
+
+        Returns:
+            Dict: 日期结果
+        """
+        # 日期格式：
+        # 1. "Article in Journal... · March 2024"
+        # 2. "DOI: ... · Month Year"
+        # 3. "Published: Month Year"
+        # 4. "15 SEPTEMBER 2025" (日 月 年)
+        # 5. "Year" (单独的年份)
+
+        months = {
+            'january': '01', 'february': '02', 'march': '03', 'april': '04',
+            'may': '05', 'june': '06', 'july': '07', 'august': '08',
+            'september': '09', 'october': '10', 'november': '11', 'december': '12',
+            'jan': '01', 'feb': '02', 'mar': '03', 'apr': '04',
+            'jun': '06', 'jul': '07', 'aug': '08', 'sep': '09', 'oct': '10', 'nov': '11', 'dec': '12',
+        }
+
+        for line in lines:
+            line_lower = line.lower()
+
+            # 匹配 "Article in... · Month Year" 或 "DOI:... · Month Year"
+            match = re.search(r'·\s*(\w+)\s+(\d{4})', line)
+            if match:
+                month_str = match.group(1).lower()
+                year = match.group(2)
+                month = months.get(month_str, '01')
+                return {
+                    "value": f"{year}-{month}",
+                    "evidence": line,
+                    "confidence": 0.85,
+                }
+
+            # 匹配 "Published: Month Year"
+            match = re.search(r'published[:\s]+(\w+)\s+(\d{4})', line_lower)
+            if match:
+                month_str = match.group(1).lower()
+                year = match.group(2)
+                month = months.get(month_str, '01')
+                return {
+                    "value": f"{year}-{month}",
+                    "evidence": line,
+                    "confidence": 0.85,
+                }
+
+            # 匹配 "15 SEPTEMBER 2025" 格式（日 月 年）
+            match = re.search(r'(\d{1,2})\s+(\w+)\s+(\d{4})', line)
+            if match:
+                day = match.group(1)
+                month_str = match.group(2).lower()
+                year = match.group(3)
+                month = months.get(month_str, '01')
+                return {
+                    "value": f"{year}-{month}-{day.zfill(2)}",
+                    "evidence": line,
+                    "confidence": 0.85,
+                }
+
+            # 匹配 "Month Year" 格式
+            match = re.search(r'(\w+)\s+(\d{4})', line)
+            if match:
+                month_str = match.group(1).lower()
+                year = match.group(2)
+                if month_str in months:
+                    month = months[month_str]
+                    return {
+                        "value": f"{year}-{month}",
+                        "evidence": line,
+                        "confidence": 0.80,
+                    }
+
+            # 匹配单独的年份（如 "2024" 或 "(2024)"）
+            match = re.search(r'\b((?:19|20)\d{2})\b', line)
+            if match and len(line) < 20:  # 避免匹配到长文本中的年份
+                year = match.group(1)
+                return {
+                    "value": year,
+                    "evidence": line,
+                    "confidence": 0.6,
+                }
+
+        return {
+            "value": None,
+            "evidence": "",
+            "confidence": 0.0,
+        }
 
     def _extract_abstract(self, lines: List[str]) -> Dict[str, Any]:
         """
