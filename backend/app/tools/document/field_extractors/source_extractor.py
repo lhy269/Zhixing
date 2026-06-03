@@ -125,10 +125,10 @@ class SourceExtractorTool(BaseTool):
         Returns:
             str: 来源
         """
-        # 移除 "Vol. XX, No. XX, Year" 部分
+        # 移除 "Vol. XX, No. XX" 部分
         text = re.sub(r'Vol\.\s*\d+,\s*No\.\s*\d+', '', text)
-        # 移除日期
-        text = re.sub(r'\d{1,2}\s+\w+\s+\d{4}', '', text)
+        # 移除日期（如 "15 SEPTEMBER 2025"）
+        text = re.sub(r'\d{1,2}\s+[A-Z]+\s+\d{4}', '', text)
         # 移除页码
         text = re.sub(r'pp\.\s*\d+', '', text)
         # 移除数字
@@ -136,8 +136,8 @@ class SourceExtractorTool(BaseTool):
         # 移除斜杠和空格
         text = re.sub(r'\s*/\s*', '', text)
         # 移除 "VOL." 和 "NO."
-        text = re.sub(r'VOL\.\s*', '', text)
-        text = re.sub(r'NO\.\s*', '', text)
+        text = re.sub(r'VOL\.\s*', '', text, flags=re.IGNORECASE)
+        text = re.sub(r'NO\.\s*', '', text, flags=re.IGNORECASE)
         # 移除首尾空白和逗号
         text = text.strip().strip(',')
 

@@ -167,6 +167,21 @@ class FirstPageSectionParserTool(BaseTool):
                     "line_index": i,
                 }
 
+        # 匹配期刊名（首字母大写，包含 "Journal" 或 "Technology"）
+        journal_keywords = ['journal', 'technology', 'transactions', 'letters', 'review']
+        for i, line in enumerate(lines[:5]):
+            line_lower = line.lower()
+            # 跳过包含 "Vol." 的行（已经在上面处理过）
+            if 'vol.' in line_lower:
+                continue
+            if any(keyword in line_lower for keyword in journal_keywords):
+                # 检查是否是首字母大写格式
+                if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line):
+                    return {
+                        "text": line,
+                        "line_index": i,
+                    }
+
         return {"text": "", "line_index": -1}
 
     def _extract_article_type(self, lines: List[str]) -> Dict[str, Any]:
