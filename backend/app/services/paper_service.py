@@ -175,11 +175,18 @@ class PaperService:
 
         # 创建论文数据
         paper_id = str(uuid.uuid4())
+
+        # 处理 source 字段
+        source = parsed.get("source", "")
+        source_type = parsed.get("source_type", "")
+        if not source or source == "local_pdf":
+            source = ""  # 不使用 local_pdf 作为 source
+
         data = PaperCreate(
             title=parsed.get("title", filename),
             authors=parsed.get("authors", []),
             published_date=parsed.get("published_date"),
-            source=parsed.get("source", "") or "local_pdf",
+            source=source,
             abstract=parsed.get("abstract", ""),
             pdf_path=str(pdf_path),
             doi=parsed.get("doi", ""),

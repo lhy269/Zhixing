@@ -7,8 +7,13 @@ Paper Metadata Pipeline
 from typing import Dict, Any
 from ..base import BaseTool, ToolResult
 from .pdf_text_extractor import pdf_text_extractor_tool
-from .first_page_metadata_extractor import first_page_metadata_extractor_tool
-from .doi_regex_extractor import doi_regex_extractor_tool
+from .first_page_section_parser import first_page_section_parser_tool
+from .field_extractors.title_extractor import title_extractor_tool
+from .field_extractors.authors_extractor import authors_extractor_tool
+from .field_extractors.abstract_extractor import abstract_extractor_tool
+from .field_extractors.date_extractor import date_extractor_tool
+from .field_extractors.source_extractor import source_extractor_tool
+from .field_extractors.citation_extractor import citation_extractor_tool
 from ..paper_search.external_metadata_resolver import external_metadata_resolver_tool
 from .metadata_merge_tool import metadata_merge_tool
 from .validation_tool import validation_tool
@@ -58,42 +63,89 @@ class PaperMetadataPipelineTool(BaseTool):
 
             text_data = text_result.data
             first_page_text = text_data.get("first_page_text", "")
+            pdf_metadata = text_data.get("metadata", {})
 
-            # Step 2: 首页元数据提取
-            first_page_result = first_page_metadata_extractor_tool.run(
-                first_page_text=first_page_text
+            # Step 2: 首页区域切分
+            section_result = first_page_section_parser_tool.run(
+                first_page_text=first_page_text,
+                pdf_metadata=pdf_metadata,
             )
-            tool_called.append("first_page_metadata_extractor")
-            tool_results.append(first_page_result.model_dump())
+            tool_called.append("first_page_section_parser")
+            tool_results.append(section_result.model_dump())
 
-            first_page_metadata = first_page_result.data if first_page_result.success else {}
+            sections = section_result.data if section_result.success else {}
 
-            # Step 3: DOI正则提取
+            # Step 3: 提取各个字段
+            # 3.1 标题
+            title_result = title_extractor_tool.run(
+                sections=sections,
+                pdf_metadata=pdf_metadata,
+            )
+            tool_called.append("title_extractor")
+            tool_results.append(title_result.model_dump())
+
+            # 3.2 作者
+            authors_result = authors_extractor_tool.run(sections=sections)
+            tool_called.append("authors_extractor")
+            tool_results.append(authors_result.model_dump())
+
+            # 3.3 摘要
+            abstract_result = abstract_extractor_tool.run(sections=sections)
+            tool_called.append("abstract_extractor")
+            tool_results.append(abstract_result.model_dump())
+
+            # 3.4 日期
+            date_result = date_extractor_tool.run(
+                sections=sections,
+                pdf_metadata=pdf_metadata,
+            )
+            tool_called.append("date_extractor")
+            tool_results.append(date_result.model_dump())
+
+            # 3.5 来源
+            source_result = source_extractor_tool.run(
+                sections=sections,
+                pdf_metadata=pdf_metadata,
+            )
+            tool_called.append("source_extractor")
+            tool_results.append(source_result.model_dump())
+
+            # Step 4: DOI提取
+            from .doi_regex_extractor import doi_regex_extractor_tool
             doi_result = doi_regex_extractor_tool.run(text=first_page_text)
             tool_called.append("doi_regex_extractor")
             tool_results.append(doi_result.model_dump())
 
-            doi_metadata = doi_result.data if doi_result.success else {}
+            doi_value = doi_result.data.get("doi", {}).get("value", "") if doi_result.success else ""
+            title_value = title_result.data.get("value", "") if title_result.success else ""
 
-            # Step 4: 外部元数据解析
-            doi_value = doi_metadata.get("doi", {}).get("value", "")
-            title_value = first_page_metadata.get("title", {}).get("value", "")
-
+            # Step 5: 外部元数据解析
             external_result = external_metadata_resolver_tool.run(
                 doi=doi_value,
-                title=title_value
+                title=title_value,
             )
             tool_called.append("external_metadata_resolver")
             tool_results.append(external_result.model_dump())
 
             external_metadata = external_result.data if external_result.success else {}
 
-            # Step 5: 元数据合并
+            # Step 6: 引用数量提取
+            citation_result = citation_extractor_tool.run(external_metadata=external_metadata)
+            tool_called.append("citation_extractor")
+            tool_results.append(citation_result.model_dump())
+
+            # Step 7: 元数据合并
             merge_result = metadata_merge_tool.run(
                 metadata_sources=[
-                    first_page_metadata,
-                    doi_metadata,
-                    external_metadata,
+                    {
+                        "title": title_result.data if title_result.success else {},
+                        "authors": authors_result.data if authors_result.success else {},
+                        "abstract": abstract_result.data if abstract_result.success else {},
+                        "published_date": date_result.data if date_result.success else {},
+                        "source": source_result.data if source_result.success else {},
+                    },
+                    doi_result.data if doi_result.success else {},
+                    external_metadata.get("metadata", {}),
                 ]
             )
             tool_called.append("metadata_merge_tool")
@@ -101,7 +153,7 @@ class PaperMetadataPipelineTool(BaseTool):
 
             merged_metadata = merge_result.data if merge_result.success else {}
 
-            # Step 6: 验证
+            # Step 8: 验证
             validation_result = validation_tool.run(metadata=merged_metadata)
             tool_called.append("validation_tool")
             tool_results.append(validation_result.model_dump())
@@ -114,9 +166,12 @@ class PaperMetadataPipelineTool(BaseTool):
                 "authors": merged_metadata.get("authors", {}).get("value", []),
                 "doi": merged_metadata.get("doi", {}).get("value", ""),
                 "published_date": merged_metadata.get("published_date", {}).get("value"),
+                "published_date_type": merged_metadata.get("published_date", {}).get("date_type"),
                 "source": merged_metadata.get("source", {}).get("value", ""),
+                "source_type": merged_metadata.get("source", {}).get("source_type"),
                 "abstract": merged_metadata.get("abstract", {}).get("value", ""),
                 "citation_count": merged_metadata.get("citation_count", {}).get("value"),
+                "citation_provider": merged_metadata.get("citation_count", {}).get("citation_provider"),
                 "is_valid": validation_data.get("is_valid", False),
                 "validation_errors": validation_data.get("errors", []),
                 "validation_warnings": validation_data.get("warnings", []),

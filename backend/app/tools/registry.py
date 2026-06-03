@@ -72,17 +72,31 @@ tool_registry = ToolRegistry()
 from .document.pdf_parser import pdf_parser_tool
 from .document.pdf_text_extractor import pdf_text_extractor_tool
 from .document.first_page_metadata_extractor import first_page_metadata_extractor_tool
+from .document.first_page_section_parser import first_page_section_parser_tool
 from .document.doi_regex_extractor import doi_regex_extractor_tool
 from .document.metadata_merge_tool import metadata_merge_tool
 from .document.validation_tool import validation_tool
 from .document.paper_metadata_pipeline import paper_metadata_pipeline_tool
+from .document.field_extractors.title_extractor import title_extractor_tool
+from .document.field_extractors.authors_extractor import authors_extractor_tool
+from .document.field_extractors.abstract_extractor import abstract_extractor_tool
+from .document.field_extractors.date_extractor import date_extractor_tool
+from .document.field_extractors.source_extractor import source_extractor_tool
+from .document.field_extractors.citation_extractor import citation_extractor_tool
 from .paper_search.external_metadata_resolver import external_metadata_resolver_tool
 
 tool_registry.register(pdf_parser_tool)
 tool_registry.register(pdf_text_extractor_tool)
 tool_registry.register(first_page_metadata_extractor_tool)
+tool_registry.register(first_page_section_parser_tool)
 tool_registry.register(doi_regex_extractor_tool)
 tool_registry.register(metadata_merge_tool)
 tool_registry.register(validation_tool)
 tool_registry.register(paper_metadata_pipeline_tool)
+tool_registry.register(title_extractor_tool)
+tool_registry.register(authors_extractor_tool)
+tool_registry.register(abstract_extractor_tool)
+tool_registry.register(date_extractor_tool)
+tool_registry.register(source_extractor_tool)
+tool_registry.register(citation_extractor_tool)
 tool_registry.register(external_metadata_resolver_tool)
