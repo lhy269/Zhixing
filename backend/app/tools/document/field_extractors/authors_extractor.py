@@ -109,11 +109,14 @@ class AuthorsExtractorTool(BaseTool):
         # 移除数字（如 1,2）
         text = re.sub(r'\d+', '', text)
 
-        # 移除 "and" 连接词
-        text = text.replace(' and ', ', ')
+        # 移除 "and" 和 "And" 连接词
+        text = re.sub(r'\b[Aa]nd\b', ',', text)
 
         # 移除 Member, IEEE
         text = re.sub(r',?\s*Member\s*,?\s*IEEE', '', text)
+
+        # 移除首尾空白和逗号
+        text = text.strip().strip(',')
 
         return text
 
@@ -156,6 +159,10 @@ class AuthorsExtractorTool(BaseTool):
 
         for author in authors:
             author_lower = author.lower()
+
+            # 跳过 "And" 或 "and"
+            if author_lower in ['and', 'or']:
+                continue
 
             # 跳过包含非人名关键词的项
             if any(keyword in author_lower for keyword in non_name_keywords):

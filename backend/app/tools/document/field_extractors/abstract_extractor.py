@@ -5,6 +5,8 @@ Abstract Extractor
 """
 
 import re
+import html
+import unicodedata
 from typing import Dict, Any
 from ...base import BaseTool, ToolResult
 
@@ -23,6 +25,15 @@ class AbstractExtractorTool(BaseTool):
             }
         },
         "required": ["sections"]
+    }
+
+    # Ligature 映射
+    LIGATURES = {
+        "ﬁ": "fi",
+        "ﬂ": "fl",
+        "ﬀ": "ff",
+        "ﬃ": "ffi",
+        "ﬄ": "ffl",
     }
 
     def execute(self, sections: Dict[str, Any]) -> ToolResult:
@@ -83,13 +94,29 @@ class AbstractExtractorTool(BaseTool):
         Returns:
             str: 清理后的文本
         """
-        # 移除摘要标题
-        text = re.sub(r'^Abstract\s*[-:]*\s*', '', text, flags=re.IGNORECASE)
-        text = re.sub(r'^ABSTRACT\s*[-:]*\s*', '', text)
-        text = re.sub(r'^A\s+B\s+S\s+T\s+R\s+A\s+C\s+T\s*[-:]*\s*', '', text)
+        # HTML 实体解码
+        text = html.unescape(text)
 
-        # 移除首尾空白
-        text = text.strip()
+        # Unicode 规范化
+        text = unicodedata.normalize("NFKC", text)
+
+        # 修复 ligature
+        for k, v in self.LIGATURES.items():
+            text = text.replace(k, v)
+
+        # 移除摘要标题（支持多种格式）
+        text = re.sub(r'^Abstract\s*[-:—–]+\s*', '', text, flags=re.IGNORECASE)
+        text = re.sub(r'^ABSTRACT\s*[-:—–]+\s*', '', text)
+        text = re.sub(r'^A\s+B\s+S\s+T\s+R\s+A\s+C\s+T\s*[-:—–]*\s*', '', text)
+
+        # 移除首尾破折号
+        text = re.sub(r'^\s*[—\-]\s*', '', text)
+
+        # 修复断词（如 "Reﬂectometer" -> "Reflectometer"）
+        text = re.sub(r'(\w)-\s+(\w)', r'\1-\2', text)
+
+        # 规范化空白字符
+        text = re.sub(r'\s+', ' ', text).strip()
 
         # 限制长度
         if len(text) > 1500:

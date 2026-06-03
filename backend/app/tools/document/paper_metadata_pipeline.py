@@ -147,14 +147,33 @@ class PaperMetadataPipelineTool(BaseTool):
             tool_results.append(tags_result.model_dump())
 
             # Step 7: 元数据合并
+            # 将 date_extractor 结果转换为标准格式
+            date_data = date_result.data if date_result.success else {}
+            published_date_for_merge = {
+                "value": date_data.get("selected_published_date") or date_data.get("published_date"),
+                "date_type": date_data.get("published_date_type"),
+                "evidence": date_data.get("evidence", ""),
+                "confidence": date_data.get("confidence", 0.0),
+            }
+
+            # 将 citation_extractor 结果转换为标准格式
+            citation_data = citation_result.data if citation_result.success else {}
+            citation_for_merge = {
+                "value": citation_data.get("value"),
+                "citation_provider": citation_data.get("citation_provider"),
+                "evidence": citation_data.get("evidence", ""),
+                "confidence": citation_data.get("confidence", 0.0),
+            }
+
             merge_result = metadata_merge_tool.run(
                 metadata_sources=[
                     {
                         "title": title_result.data if title_result.success else {},
                         "authors": authors_result.data if authors_result.success else {},
                         "abstract": abstract_result.data if abstract_result.success else {},
-                        "published_date": date_result.data if date_result.success else {},
+                        "published_date": published_date_for_merge,
                         "source": source_result.data if source_result.success else {},
+                        "citation_count": citation_for_merge,
                     },
                     doi_result.data if doi_result.success else {},
                     external_metadata.get("metadata", {}),
@@ -171,37 +190,16 @@ class PaperMetadataPipelineTool(BaseTool):
             tool_results.append(validation_result.model_dump())
 
             validation_data = validation_result.data if validation_result.success else {}
+            validated_metadata = validation_data.get("validated_metadata", merged_metadata)
 
-            # 构建最终结果
-            doi_value = merged_metadata.get("doi", {}).get("value", "")
-
-            # P4: DOI 非空时自动生成 url
-            url = None
-            if doi_value:
-                url = f"https://doi.org/{doi_value}"
-
-            # 获取 tags
-            tags = tags_result.data.get("value", []) if tags_result.success else []
-
-            final_metadata = {
-                "title": merged_metadata.get("title", {}).get("value", ""),
-                "authors": merged_metadata.get("authors", {}).get("value", []),
-                "doi": doi_value,
-                "url": url,
-                "published_date": merged_metadata.get("published_date", {}).get("value"),
-                "published_date_type": merged_metadata.get("published_date", {}).get("date_type"),
-                "source": merged_metadata.get("source", {}).get("value", ""),
-                "source_type": merged_metadata.get("source", {}).get("source_type"),
-                "abstract": merged_metadata.get("abstract", {}).get("value", ""),
-                "tags": tags,
-                "citation_count": merged_metadata.get("citation_count", {}).get("value"),
-                "citation_provider": merged_metadata.get("citation_count", {}).get("citation_provider"),
-                "is_valid": validation_data.get("is_valid", False),
-                "validation_errors": validation_data.get("errors", []),
-                "validation_warnings": validation_data.get("warnings", []),
-                "tool_called": tool_called,
-                "tool_results": tool_results,
-            }
+            # 构建最终结果（从 validated_metadata 构造）
+            final_metadata = self._build_final_metadata(
+                validated_metadata=validated_metadata,
+                validation_data=validation_data,
+                tool_called=tool_called,
+                tool_results=tool_results,
+                tags_result=tags_result,
+            )
 
             return ToolResult(
                 success=True,
@@ -215,6 +213,98 @@ class PaperMetadataPipelineTool(BaseTool):
                 error=str(e),
                 tool_name=self.name,
             )
+
+    def _build_final_metadata(
+        self,
+        validated_metadata: Dict[str, Any],
+        validation_data: Dict[str, Any],
+        tool_called: list,
+        tool_results: list,
+        tags_result: Any,
+    ) -> Dict[str, Any]:
+        """
+        构建最终元数据（从 validated_metadata 构造）
+
+        Args:
+            validated_metadata: 验证后的元数据
+            validation_data: 验证数据
+            tool_called: 调用的工具列表
+            tool_results: 工具结果列表
+            tags_result: 标签提取结果
+
+        Returns:
+            Dict: 最终元数据
+        """
+        # 从 validated_metadata 提取字段
+        title = validated_metadata.get("title", {})
+        authors = validated_metadata.get("authors", {})
+        doi = validated_metadata.get("doi", {})
+        published_date = validated_metadata.get("published_date", {})
+        source = validated_metadata.get("source", {})
+        abstract = validated_metadata.get("abstract", {})
+        citation_count = validated_metadata.get("citation_count", {})
+
+        # 提取值
+        title_value = title.get("value", "") if isinstance(title, dict) else title
+        authors_value = authors.get("value", []) if isinstance(authors, dict) else authors
+        doi_value = doi.get("value", "") if isinstance(doi, dict) else doi
+
+        # 处理 published_date（支持新格式）
+        if isinstance(published_date, dict):
+            # 新格式：包含 date_candidates、selected_published_date 等
+            published_date_value = published_date.get("selected_published_date") or published_date.get("value")
+            published_date_type = published_date.get("published_date_type") or published_date.get("date_type")
+        else:
+            published_date_value = published_date
+            published_date_type = None
+
+        source_value = source.get("value", "") if isinstance(source, dict) else source
+        source_type = source.get("source_type") if isinstance(source, dict) else None
+        abstract_value = abstract.get("value", "") if isinstance(abstract, dict) else abstract
+
+        # DOI 非空时自动生成 url
+        url = None
+        if doi_value:
+            url = f"https://doi.org/{doi_value}"
+
+        # citation_count 默认值为 null
+        citation_value = None
+        citation_provider = None
+        if isinstance(citation_count, dict):
+            citation_value = citation_count.get("value")
+            citation_provider = citation_count.get("citation_provider")
+        elif citation_count is not None:
+            citation_value = citation_count
+
+        # 只有外部 citation provider 成功返回时才写数字
+        if citation_value is not None and not citation_provider:
+            citation_value = None
+
+        # 获取 tags
+        tags = tags_result.data.get("value", []) if tags_result.success else []
+
+        # 构建最终结果
+        final_metadata = {
+            "title": title_value,
+            "authors": authors_value,
+            "doi": doi_value,
+            "url": url,
+            "published_date": published_date_value,
+            "published_date_type": published_date_type,
+            "source": source_value,
+            "source_type": source_type,
+            "abstract": abstract_value,
+            "tags": tags,
+            "citation_count": citation_value,
+            "citation_provider": citation_provider,
+            "is_valid": validation_data.get("is_valid", False),
+            "validation_errors": validation_data.get("errors", []),
+            "validation_warnings": validation_data.get("warnings", []),
+            "tool_called": tool_called,
+            "tool_results": tool_results,
+        }
+
+        return final_metadata
 
 
 # 创建全局实例

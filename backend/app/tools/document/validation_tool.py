@@ -335,6 +335,10 @@ class ValidationTool(BaseTool):
             if title_value.isupper() and len(title_value) < 30:
                 warnings.append("Title looks like a header (all uppercase, short)")
 
+            # 检查标题是否包含 ϕ -OTDR（应该规范化为 ϕ-OTDR）
+            if "ϕ -OTDR" in title_value or "φ -OTDR" in title_value:
+                warnings.append("Title contains 'ϕ -OTDR', should be 'ϕ-OTDR'")
+
         # 检查作者是否像人名
         authors = metadata.get("authors", {})
         if isinstance(authors, dict):
@@ -351,12 +355,28 @@ class ValidationTool(BaseTool):
                     if any(keyword in author_lower for keyword in non_name_keywords):
                         warnings.append(f"Author '{author}' looks like affiliation, not name")
 
-        # 检查摘要标题存在但摘要为空
+        # 检查摘要
         abstract = metadata.get("abstract", {})
         if isinstance(abstract, dict):
             abstract_value = abstract.get("value")
         else:
             abstract_value = abstract
+
+        if abstract_value:
+            # 检查摘要是否以 ... 结尾（可能截断）
+            if abstract_value.endswith("...") or "..." in abstract_value[-20:]:
+                warnings.append("Abstract appears truncated (ends with ...)")
+
+            # 检查摘要是否包含未解析的 ligature
+            if "ﬁ" in abstract_value or "ﬂ" in abstract_value:
+                warnings.append("Abstract contains unresolved ligatures")
+
+            # 检查摘要是否完整（应该以句号结尾）
+            if not abstract_value.strip().endswith((".", "!", "?")):
+                warnings.append("Abstract may be incomplete (no ending punctuation)")
+        else:
+            # 摘要为空
+            warnings.append("Abstract is missing")
 
         # 检查来源是否为 local_pdf
         source = metadata.get("source", {})
@@ -389,7 +409,17 @@ class ValidationTool(BaseTool):
             citation_provider = None
 
         if citation_value == 0 and not citation_provider:
-            warnings.append("Citation count is 0 but no citation provider specified")
+            warnings.append("citation_count=0 without provider is unreliable; use null")
+
+        # 检查 published_date 是否为空
+        published_date = metadata.get("published_date", {})
+        if isinstance(published_date, dict):
+            published_date_value = published_date.get("value")
+        else:
+            published_date_value = published_date
+
+        if published_date_value is None:
+            warnings.append("published_date missing")
 
         return {"errors": errors, "warnings": warnings}
 

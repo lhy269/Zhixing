@@ -259,16 +259,20 @@ class FirstPageSectionParserTool(BaseTool):
             if start_index == -1:
                 start_index = i
 
+            # 检查是否是作者行（首字母大写或全大写，包含逗号和数字）
+            # 支持 "Yujiao Li" 或 "XIN ZHAO,1,2" 格式
+            is_author_line = (
+                re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line) or
+                re.match(r'^[A-Z]+(?: [A-Z]+)+,\d', line) or
+                re.match(r'^[A-Z]+\s+[A-Z]+,\d', line)
+            )
+
+            if is_author_line and len(title_lines) > 0:
+                # 遇到作者行，停止收集标题
+                break
+
             title_lines.append(line)
             end_index = i
-
-            # 如果遇到作者行（首字母大写或全大写，包含逗号或数字），停止
-            # 支持 "Yujiao Li" 或 "XIN ZHAO,1,2" 格式
-            if (re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line) or
-                re.match(r'^[A-Z]+(?: [A-Z]+)+,\d', line)) and len(title_lines) > 1:
-                title_lines.pop()  # 移除作者行
-                end_index = i - 1
-                break
 
             # 如果标题已经足够长，停止
             if len(' '.join(title_lines)) > 150:
