@@ -178,6 +178,7 @@ class PaperService:
         data = PaperCreate(
             title=parsed.get("title", filename),
             authors=parsed.get("authors", []),
+            published_date=parsed.get("published_date"),
             source=parsed.get("source", "") or "local_pdf",
             abstract=parsed.get("abstract", ""),
             pdf_path=str(pdf_path),
