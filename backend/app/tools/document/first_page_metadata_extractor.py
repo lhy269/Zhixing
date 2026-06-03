@@ -90,6 +90,10 @@ class FirstPageMetadataExtractorTool(BaseTool):
             'journal', 'conference', 'proceedings', 'ieee', 'springer',
             'copyright', 'permission', 'authorized', 'licensed',
             'researchgate', 'publication', 'article in',
+            'research article', 'vol.', 'optics express',
+            'contents lists available', 'sciencedirect', 'elsevier',
+            'regular articles', 'homepage',
+            'optical fiber technology',
         ]
 
         title_lines = []
@@ -130,7 +134,7 @@ class FirstPageMetadataExtractorTool(BaseTool):
             end_index = i + 1
 
             # 如果标题已经足够长，停止
-            if len(' '.join(title_lines)) > 50:
+            if len(' '.join(title_lines)) > 150:
                 break
 
         title = ' '.join(title_lines)
@@ -198,9 +202,9 @@ class FirstPageMetadataExtractorTool(BaseTool):
                 end_index = i + 1 + author_count
                 break
 
-            # 检查是否是人名格式（首字母大写，不包含数字）
-            # 支持 "Yujiao Li" 或 "Yujiao Li, Ying Qin, ..." 格式
-            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line):
+            # 检查是否是人名格式（首字母大写或全大写）
+            # 支持 "Yujiao Li" 或 "XIN ZHAO" 格式
+            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line) or re.match(r'^[A-Z]+(?: [A-Z]+)+', line):
                 # 可能是多个人名在同一行
                 authors = self._parse_author_line(line)
                 evidence = line
@@ -208,17 +212,26 @@ class FirstPageMetadataExtractorTool(BaseTool):
                 # 继续查找下一行是否还有作者
                 continue
 
+            # 检查是否是逗号分隔的人名（可能以逗号开头）
+            if line.startswith(',') and re.match(r'^,\s*[A-Z][a-z]+', line):
+                # 可能是 ", Ying Qin" 或 ", Liqin Hu, Kang Li, ..." 格式
+                authors.extend(self._parse_author_line(line.lstrip(',').strip()))
+                evidence = line
+                end_index = i + 1
+                # 继续查找下一行是否还有作者
+                continue
+
             # 检查是否是逗号分隔的人名
-            if ',' in line and re.match(r'^[A-Z][a-z]+', line):
-                # 可能是 "Yujiao Li, Ying Qin, ..." 格式
+            if ',' in line and (re.match(r'^[A-Z][a-z]+', line) or re.match(r'^[A-Z]+', line)):
+                # 可能是 "Yujiao Li, Ying Qin, ..." 或 "XIN ZHAO,1,2" 格式
                 authors.extend(self._parse_author_line(line))
                 evidence = line
                 end_index = i + 1
                 # 继续查找下一行是否还有作者
                 continue
 
-            # 检查是否是单个人名（如 "Yujiao Li"）
-            if re.match(r'^[A-Z][a-z]+ [A-Z][a-z]+$', line):
+            # 检查是否是单个人名（如 "Yujiao Li" 或 "TIANXIONG"）
+            if re.match(r'^[A-Z][a-z]+ [A-Z][a-z]+$', line) or re.match(r'^[A-Z]+$', line):
                 authors.append(line)
                 evidence = line
                 end_index = i + 1
@@ -245,14 +258,33 @@ class FirstPageMetadataExtractorTool(BaseTool):
         # 移除 "and" 连接词
         line = line.replace(' and ', ', ')
 
+        # 移除上标字母（如 a, b, c）
+        line = re.sub(r'\s+[a-z]\s*$', '', line)
+        line = re.sub(r'\s+[a-z],', ',', line)
+
+        # 移除问号
+        line = line.replace('?', '')
+
+        # 移除数字（如 1,2）
+        line = re.sub(r'\d+', '', line)
+
+        # 移除星号
+        line = line.replace('*', '')
+
         # 分割作者
         authors = [author.strip() for author in line.split(',')]
 
         # 过滤掉太短的项和非人名项
         filtered_authors = []
         for author in authors:
-            # 检查是否是人名格式
-            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', author):
+            # 移除上标字母
+            author = re.sub(r'\s+[a-z]$', '', author)
+            # 移除首尾空格
+            author = author.strip()
+            # 检查是否是人名格式（首字母大写或全大写）
+            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', author) or re.match(r'^[A-Z]+(?: [A-Z]+)+', author):
+                # 转换为首字母大写格式
+                author = author.title()
                 filtered_authors.append(author)
 
         return filtered_authors
@@ -464,7 +496,9 @@ class FirstPageMetadataExtractorTool(BaseTool):
         # 查找摘要开始位置
         abstract_start = -1
         for i, line in enumerate(lines):
-            if 'abstract' in line.lower():
+            line_lower = line.lower().strip()
+            # 支持 "Abstract" 和 "A B S T R A C T" 格式
+            if 'abstract' in line_lower or 'a b s t r a c t' in line_lower:
                 abstract_start = i
                 break
 
@@ -494,6 +528,8 @@ class FirstPageMetadataExtractorTool(BaseTool):
 
         # 清理摘要文本
         abstract = abstract.replace('Abstract', '').replace('ABSTRACT', '').strip()
+        # 清理 "A B S T R A C T" 格式
+        abstract = re.sub(r'^A\s+B\s+S\s+T\s+R\s+A\s+C\s+T\s*', '', abstract)
         if abstract.startswith(':') or abstract.startswith('-'):
             abstract = abstract[1:].strip()
 
