@@ -14,6 +14,7 @@ from .field_extractors.abstract_extractor import abstract_extractor_tool
 from .field_extractors.date_extractor import date_extractor_tool
 from .field_extractors.source_extractor import source_extractor_tool
 from .field_extractors.citation_extractor import citation_extractor_tool
+from .field_extractors.tags_extractor import tags_extractor_tool
 from ..paper_search.external_metadata_resolver import external_metadata_resolver_tool
 from .metadata_merge_tool import metadata_merge_tool
 from .validation_tool import validation_tool
@@ -134,6 +135,17 @@ class PaperMetadataPipelineTool(BaseTool):
             tool_called.append("citation_extractor")
             tool_results.append(citation_result.model_dump())
 
+            # Step 6.5: 标签提取
+            title_value = title_result.data.get("value", "") if title_result.success else ""
+            abstract_value = abstract_result.data.get("value", "") if abstract_result.success else ""
+            tags_result = tags_extractor_tool.run(
+                sections=sections,
+                title=title_value,
+                abstract=abstract_value,
+            )
+            tool_called.append("tags_extractor")
+            tool_results.append(tags_result.model_dump())
+
             # Step 7: 元数据合并
             merge_result = metadata_merge_tool.run(
                 metadata_sources=[
@@ -161,15 +173,27 @@ class PaperMetadataPipelineTool(BaseTool):
             validation_data = validation_result.data if validation_result.success else {}
 
             # 构建最终结果
+            doi_value = merged_metadata.get("doi", {}).get("value", "")
+
+            # P4: DOI 非空时自动生成 url
+            url = None
+            if doi_value:
+                url = f"https://doi.org/{doi_value}"
+
+            # 获取 tags
+            tags = tags_result.data.get("value", []) if tags_result.success else []
+
             final_metadata = {
                 "title": merged_metadata.get("title", {}).get("value", ""),
                 "authors": merged_metadata.get("authors", {}).get("value", []),
-                "doi": merged_metadata.get("doi", {}).get("value", ""),
+                "doi": doi_value,
+                "url": url,
                 "published_date": merged_metadata.get("published_date", {}).get("value"),
                 "published_date_type": merged_metadata.get("published_date", {}).get("date_type"),
                 "source": merged_metadata.get("source", {}).get("value", ""),
                 "source_type": merged_metadata.get("source", {}).get("source_type"),
                 "abstract": merged_metadata.get("abstract", {}).get("value", ""),
+                "tags": tags,
                 "citation_count": merged_metadata.get("citation_count", {}).get("value"),
                 "citation_provider": merged_metadata.get("citation_count", {}).get("citation_provider"),
                 "is_valid": validation_data.get("is_valid", False),

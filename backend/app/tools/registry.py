@@ -83,6 +83,7 @@ from .document.field_extractors.abstract_extractor import abstract_extractor_too
 from .document.field_extractors.date_extractor import date_extractor_tool
 from .document.field_extractors.source_extractor import source_extractor_tool
 from .document.field_extractors.citation_extractor import citation_extractor_tool
+from .document.field_extractors.tags_extractor import tags_extractor_tool
 from .paper_search.external_metadata_resolver import external_metadata_resolver_tool
 
 tool_registry.register(pdf_parser_tool)
@@ -99,4 +100,5 @@ tool_registry.register(abstract_extractor_tool)
 tool_registry.register(date_extractor_tool)
 tool_registry.register(source_extractor_tool)
 tool_registry.register(citation_extractor_tool)
+tool_registry.register(tags_extractor_tool)
 tool_registry.register(external_metadata_resolver_tool)

@@ -133,6 +133,11 @@ class SourceExtractorTool(BaseTool):
         text = re.sub(r'pp\.\s*\d+', '', text)
         # 移除数字
         text = re.sub(r'\d+', '', text)
+        # 移除斜杠和空格
+        text = re.sub(r'\s*/\s*', '', text)
+        # 移除 "VOL." 和 "NO."
+        text = re.sub(r'VOL\.\s*', '', text)
+        text = re.sub(r'NO\.\s*', '', text)
         # 移除首尾空白和逗号
         text = text.strip().strip(',')
 

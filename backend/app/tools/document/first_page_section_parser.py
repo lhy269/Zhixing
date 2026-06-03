@@ -214,7 +214,7 @@ class FirstPageSectionParserTool(BaseTool):
             'journal', 'vol.', 'no.', 'article', 'research', 'review', 'regular',
             'contents lists available', 'homepage', 'www.',
             'a r t i c l e  i n f o', 'a b s t r a c t', 'article info', 'abstract',
-            'keywords'
+            'keywords', 'optical fiber technology'
         ]
 
         title_lines = []
@@ -247,8 +247,10 @@ class FirstPageSectionParserTool(BaseTool):
             title_lines.append(line)
             end_index = i
 
-            # 如果遇到作者行（首字母大写，不包含数字），停止
-            if re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line) and len(title_lines) > 1:
+            # 如果遇到作者行（首字母大写或全大写，包含逗号或数字），停止
+            # 支持 "Yujiao Li" 或 "XIN ZHAO,1,2" 格式
+            if (re.match(r'^[A-Z][a-z]+(?: [A-Z][a-z]+)+', line) or
+                re.match(r'^[A-Z]+(?: [A-Z]+)+,\d', line)) and len(title_lines) > 1:
                 title_lines.pop()  # 移除作者行
                 end_index = i - 1
                 break
@@ -305,12 +307,18 @@ class FirstPageSectionParserTool(BaseTool):
             if 'article info' in line_lower or 'a r t i c l e  i n f o' in line_lower:
                 break
 
-            # 遇到机构信息停止
+            # 遇到机构信息停止（但要先检查是否是作者行）
             if 'university' in line_lower or 'institute' in line_lower or 'college' in line_lower:
-                break
+                # 检查是否是作者行（包含逗号和数字，如 "XIN ZHAO,1,2"）
+                if not re.match(r'^[A-Z\s]+,\d', line):
+                    break
 
             # 遇到邮箱停止
             if '@' in line:
+                break
+
+            # 遇到纯数字行停止（可能是页码）
+            if re.match(r'^\d+$', line):
                 break
 
             # 收集作者行
