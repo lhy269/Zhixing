@@ -36,6 +36,12 @@ class PaperNoteExtractorTool(BaseTool):
         "required": ["paper_id", "chunks"]
     }
 
+    # 必须提取的字段
+    REQUIRED_FIELDS = [
+        "problem", "method", "contribution",
+        "experiment", "results", "limitations", "relevance"
+    ]
+
     # 字段级检索 query
     FIELD_QUERIES = {
         "problem": "What problem does this paper address? What limitations of existing methods motivate this work?",
