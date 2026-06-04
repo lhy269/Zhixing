@@ -96,6 +96,8 @@ class ReActAgent:
             "paper_search": "openalex_search",
             "arxiv_search": "arxiv_search",
             "pdf_upload": "paper_metadata_pipeline",
+            "paper_index": "pdf_chunker",
+            "paper_retrieve": "rag_retriever",
             "paper_qa": None,  # 待实现
             "task_planning": None,  # 待实现
             "code_planning": None,  # 待实现
@@ -125,8 +127,20 @@ class ReActAgent:
         # 提取查询关键词
         query = self._extract_query(message)
 
-        # 构建工具输入
-        tool_input = {"query": query, "max_results": 10}
+        # 根据工具类型构建不同的输入
+        if tool_name in ["openalex_search", "arxiv_search"]:
+            tool_input = {"query": query, "max_results": 10}
+        elif tool_name == "pdf_chunker":
+            # 需要 paper_id 和 text
+            tool_input = {"paper_id": "test", "text": query}
+        elif tool_name == "rag_retriever":
+            # 需要 paper_id 和 query
+            tool_input = {"paper_id": "test", "query": query}
+        elif tool_name == "paper_metadata_pipeline":
+            # 需要 pdf_path
+            tool_input = {"pdf_path": query}
+        else:
+            tool_input = {"query": query}
 
         # 执行工具
         tool_result = self.tool_registry.execute_tool(tool_name, **tool_input)

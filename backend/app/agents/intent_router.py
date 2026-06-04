@@ -26,6 +26,14 @@ class IntentRouter:
             "keywords": ["上传", "解析PDF", "upload", "parse", "pdf"],
             "description": "上传并解析 PDF",
         },
+        "paper_index": {
+            "keywords": ["索引", "index", "向量化", "embed", "切分", "chunk"],
+            "description": "论文索引（切分、向量化、入库）",
+        },
+        "paper_retrieve": {
+            "keywords": ["检索", "retrieve", "搜索片段", "查找相关内容"],
+            "description": "检索论文相关片段",
+        },
         "paper_qa": {
             "keywords": ["讲什么", "解释", "explain", "what is", "内容", "摘要"],
             "description": "论文问答",
