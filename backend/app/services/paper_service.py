@@ -20,7 +20,7 @@ from ..schemas.paper_schema import (
     PaperSearchResponse,
     PaperSearchResult,
 )
-from ..agents.agent import agent
+from ..agents.tool_runner import agent
 from ..core.config import settings
 from ..core.exceptions import NotFoundException
 
