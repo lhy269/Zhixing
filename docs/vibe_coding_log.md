@@ -513,3 +513,59 @@ Total:          51 passed, 0 failed
 ### 下一步
 - 等待 arXiv 限流恢复后，运行 live 测试验证 OpenAlex 真实请求
 - Phase 2 继续：Semantic Scholar / Crossref 可选扩展
+
+---
+
+## [Phase 3A] 论文 Chunking、Embedding 与 RAG 检索 - 2026-06-04 00:30
+
+### 完成内容
+- ✅ 创建 PaperChunk 数据模型
+- ✅ 创建 PaperChunk Pydantic Schema
+- ✅ 创建 pdf_chunker.py（PDF 文本切分工具）
+- ✅ 创建 chunk_embedder.py（片段向量化工具）
+- ✅ 创建 rag_retriever.py（语义检索工具）
+- ✅ 创建 PaperChunk Repository
+- ✅ 创建 PaperIndexService（索引服务）
+- ✅ 创建 PaperChunkService（检索服务）
+- ✅ 创建 Chunk API Routes
+- ✅ 注册工具到 registry
+- ✅ 测试所有接口
+
+### 新增文件清单
+| 文件 | 职责 |
+|---|---|
+| `app/models/paper_chunk.py` | PaperChunk 数据模型 |
+| `app/schemas/paper_chunk_schema.py` | Pydantic 输入输出结构 |
+| `app/tools/document/pdf_chunker.py` | PDF 文本切分工具 |
+| `app/tools/rag/__init__.py` | RAG 模块初始化 |
+| `app/tools/rag/chunk_embedder.py` | 片段向量化工具 |
+| `app/tools/rag/rag_retriever.py` | 语义检索工具 |
+| `app/repositories/paper_chunk_repo.py` | 数据库读写操作 |
+| `app/services/paper_index_service.py` | 索引服务 |
+| `app/services/paper_chunk_service.py` | 检索服务 |
+| `app/api/routes/chunk_routes.py` | HTTP 接口 |
+
+### API 接口
+| 方法 | 路径 | 说明 | 测试结果 |
+|---|---|---|---|
+| POST | /api/papers/{id}/index | 索引论文 | ✅ 200 |
+| GET | /api/papers/{id}/chunks | 获取论文片段 | ✅ 200 |
+| POST | /api/papers/{id}/retrieve | 检索相关片段 | ✅ 200 |
+
+### 工具链
+```
+pdf_chunker → chunk_embedder → ChromaDB
+                            ↓
+                    rag_retriever → 返回相关片段
+```
+
+### 测试结果
+```
+Index paper: ✅ 成功
+Get chunks: ✅ 返回 1 个片段
+Retrieve: ✅ 返回相关片段，score 正确
+```
+
+### 下一步
+- Phase 3B：实现 PaperNote（结构化笔记）
+- Phase 3C：实现 PaperQA（论文问答）
