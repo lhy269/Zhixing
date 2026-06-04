@@ -1,0 +1,87 @@
+你好，你正在为"知行工作台"项目实现 arXiv 搜索功能。
+
+## 项目背景
+
+知行工作台是一个面向知识研发流程的交互式 Agent 工作台，围绕"方向探索 — 文献调研 — 论文问答 — 项目状态对齐 — 任务拆解 — 代码规划 — 汇报文档生成"的连续流程。
+
+技术栈：
+- 后端：FastAPI + SQLAlchemy + SQLite
+- Agent 编排：LangGraph
+- LLM：mimo-v2.5-pro（主）/ OpenAI gpt-4o（备）
+- 向量库：ChromaDB
+- 文献搜索：arXiv API、Semantic Scholar API
+
+## 当前已完成
+
+Phase 0：项目初始化（FastAPI骨架、SQLite数据库、环境变量配置）
+Phase 1：Workspace CRUD（工作区创建、查询、更新、删除）
+Phase 2 部分：PDF上传与元数据提取（PDF解析、标题/作者/DOI/日期/来源/摘要提取）
+
+项目位置：C:\Users\25222\Desktop\llm\Agent_project\Zhixing_project
+Conda环境：Zhixing
+服务端口：8000
+
+## 本次任务
+
+实现 arXiv 搜索功能：
+
+1. 创建 backend/app/tools/paper_search/arxiv_search_tool.py
+   - 调用 arXiv API（http://export.arxiv.org/api/query）
+   - 不需要 API Key，免费使用
+   - 支持按关键词搜索
+   - 解析 XML 返回结果
+   - 提取论文元数据（标题、作者、摘要、DOI、发布日期、URL）
+
+2. 更新 backend/app/services/paper_service.py
+   - 添加 search_arxiv 方法
+
+3. 更新 backend/app/api/routes/paper_routes.py
+   - 添加 POST /api/papers/search 接口
+
+4. 更新 backend/app/tools/registry.py
+   - 注册 arxiv_search_tool
+
+## 验证要求
+
+必须通过以下测试用例：
+
+Case 1：搜索 "distributed acoustic sensing"
+- 预期：返回至少5篇论文
+- 每篇论文包含：title, authors, abstract, doi, url, published_date
+
+Case 2：搜索 "phi-OTDR fault detection"
+- 预期：返回相关论文
+- 论文标题应包含相关关键词
+
+Case 3：搜索空关键词
+- 预期：返回错误提示
+
+## 工程约束
+
+请严格遵循以下文档：
+1. docs/知行工作台_项目设计说明.md
+2. docs/知行工作台_vibe_coding_工程约束.md
+
+关键约束：
+- 遵循 router → service → repository/tool 的分层
+- 单个文件不超过300行
+- 不要把业务逻辑写进 API 路由里
+- 每次修改后都要测试验证
+- 测试失败则修复，继续测试，直到通过
+
+## 自动验证流程
+
+1. 实现完成后，运行测试用例
+2. 如果测试失败，分析原因并修复
+3. 重新测试，直到所有用例通过
+4. 测试通过后，提交代码到 git
+5. 推送到 GitHub（仓库：https://github.com/lhy269/Zhixing-Project.git）
+
+## 预期最终结果
+
+完成后的接口：
+- POST /api/papers/search
+  - 请求：{"query": "distributed acoustic sensing", "max_results": 10}
+  - 响应：{"total": 10, "papers": [{"title": "...", "authors": [...], "abstract": "...", "doi": "...", "url": "...", "published_date": "..."}]}
+
+完成后请更新 docs/vibe_coding_log.md 记录本次实现。
