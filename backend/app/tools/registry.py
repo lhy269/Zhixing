@@ -85,7 +85,11 @@ from .document.field_extractors.source_extractor import source_extractor_tool
 from .document.field_extractors.citation_extractor import citation_extractor_tool
 from .document.field_extractors.tags_extractor import tags_extractor_tool
 from .paper_search.external_metadata_resolver import external_metadata_resolver_tool
+from .paper_search.arxiv_search_tool import arxiv_search_tool
+from .paper_search.openalex_search_tool import openalex_search_tool
 
+tool_registry.register(openalex_search_tool)
+tool_registry.register(arxiv_search_tool)
 tool_registry.register(pdf_parser_tool)
 tool_registry.register(pdf_text_extractor_tool)
 tool_registry.register(first_page_metadata_extractor_tool)

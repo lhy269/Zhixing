@@ -17,6 +17,8 @@ from ..schemas.paper_schema import (
     PaperResponse,
     PaperListResponse,
     PaperUploadResponse,
+    PaperSearchResponse,
+    PaperSearchResult,
 )
 from ..agents.agent import agent
 from ..core.config import settings
@@ -199,4 +201,76 @@ class PaperService:
             **PaperResponse.model_validate(paper).model_dump(),
             tool_called=agent_result.tool_called,
             tool_results=agent_result.tool_results,
+        )
+
+    def search_papers(
+        self, query: str, max_results: int = 10, provider: str = "openalex"
+    ) -> PaperSearchResponse:
+        """
+        统一论文搜索（支持多 provider）
+
+        Args:
+            query: 搜索关键词
+            max_results: 最大返回数量
+            provider: 搜索源（openalex / arxiv / crossref / semantic_scholar）
+
+        Returns:
+            PaperSearchResponse: 搜索结果
+
+        Raises:
+            ValidationException: 搜索关键词为空
+        """
+        from ..core.exceptions import ValidationException
+        from ..tools.paper_search.paper_search_provider import search_papers as do_search
+
+        # 验证输入
+        if not query or not query.strip():
+            raise ValidationException("搜索关键词不能为空")
+
+        # 调用 provider 分发
+        result = do_search(query=query, max_results=max_results, provider=provider)
+
+        if not result.success:
+            raise ValidationException(result.error or "搜索失败")
+
+        # 提取数据
+        papers_data = result.data.get("papers", [])
+
+        # 转换为统一响应格式
+        search_results = []
+        for paper in papers_data:
+            # 兼容 arXiv 旧格式（arxiv_id → external_ids）
+            external_ids = paper.get("external_ids", {})
+            if not external_ids and paper.get("arxiv_id"):
+                external_ids = {"arxiv": paper["arxiv_id"]}
+                if paper.get("doi"):
+                    external_ids["doi"] = paper["doi"]
+
+            search_results.append(PaperSearchResult(
+                title=paper.get("title", ""),
+                authors=paper.get("authors", []),
+                abstract=paper.get("abstract"),
+                doi=paper.get("doi"),
+                url=paper.get("url"),
+                pdf_url=paper.get("pdf_url"),
+                published_date=paper.get("published_date"),
+                source=paper.get("source"),
+                citation_count=paper.get("citation_count"),
+                open_access=paper.get("open_access"),
+                tags=paper.get("tags", []),
+                provider=paper.get("provider", provider),
+                external_ids=external_ids,
+            ))
+
+        tool_name = f"{provider}_search"
+        if provider == "openalex":
+            tool_name = "openalex_search"
+        elif provider == "arxiv":
+            tool_name = "arxiv_search"
+
+        return PaperSearchResponse(
+            total=len(search_results),
+            provider=provider,
+            papers=search_results,
+            tool_called=[tool_name],
         )

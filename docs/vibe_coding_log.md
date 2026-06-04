@@ -347,3 +347,169 @@ workspace.py (Model层)
 
 ### 下一步
 - Phase 2：文献搜索（arXiv API）
+
+---
+
+## [Phase 2] arXiv 搜索功能 - 2026-06-04
+
+### 完成内容
+- ✅ 创建 `arxiv_search_tool.py` — arXiv API 搜索工具
+- ✅ 创建 `PaperSearchRequest`、`PaperSearchResult`、`PaperSearchResponse` Schema
+- ✅ 在 `paper_service.py` 添加 `search_arxiv` 方法
+- ✅ 在 `paper_routes.py` 添加 `POST /api/papers/search` 接口
+- ✅ 在 `registry.py` 注册 `arxiv_search_tool`
+- ✅ 创建本地 XML fixture 用于 mock 测试
+- ✅ 创建 mock 测试 `test_arxiv_search.py`（9 个 case，全部通过）
+- ✅ 创建 live 测试 `test_arxiv_search_live.py`（默认跳过，需 `RUN_LIVE_ARXIV_TEST=1`）
+- ✅ 清理所有临时调试脚本
+
+### 遇到的问题
+1. **arXiv API 429 限流**：测试期间频繁请求导致 IP 被 arXiv 临时封禁
+   - curl 和 Python HTTP 库都返回 429，确认是 IP 级限流
+   - 限流恢复需要较长时间（数小时）
+2. **Python HTTP 库 vs curl 行为差异**：初期怀疑是 httpx/requests 的 TLS 指纹问题，后经诊断确认是 IP 级限流
+3. **conda run GBK 编码**：中文输出在 Windows 上导致编码错误，改用直接 Python 路径
+
+### 关键决策
+1. **HTTP 请求方式**：使用 subprocess curl 而非 httpx/requests，避免 Python HTTP 库的潜在兼容性问题
+2. **429 不 retry**：arXiv 返回 429 时立即返回结构化错误，避免扩大限流
+3. **全局 rate limiter**：所有 arXiv 请求间隔至少 3.5 秒（threading.Lock 保证线程安全）
+4. **查询缓存**：相同 query + max_results 命中缓存时不请求 arXiv，TTL 6 小时
+5. **User-Agent**：设置 `ZhixingPaperSearch/0.1 (mailto:lhy020699@gmail.com)`
+6. **测试策略**：mock 测试默认运行，live 测试默认跳过
+
+### 新增文件清单
+| 文件 | 职责 |
+|---|---|
+| `app/tools/paper_search/arxiv_search_tool.py` | arXiv 搜索工具（subprocess curl + rate limiter + cache） |
+| `app/tools/paper_search/__init__.py` | Paper Search 模块初始化 |
+| `fixtures/arxiv_sample_response.xml` | 本地 XML fixture |
+| `test_arxiv_search.py` | Mock 测试（9 个 case） |
+| `test_arxiv_search_live.py` | Live 测试（默认跳过） |
+
+### 修改文件清单
+| 文件 | 修改内容 |
+|---|---|
+| `app/schemas/paper_schema.py` | 新增 PaperSearchRequest/Result/Response |
+| `app/services/paper_service.py` | 新增 search_arxiv 方法 |
+| `app/api/routes/paper_routes.py` | 新增 POST /api/papers/search |
+| `app/tools/registry.py` | 注册 arxiv_search_tool |
+
+### API 接口
+| 方法 | 路径 | 说明 | 状态 |
+|---|---|---|---|
+| POST | /api/papers/search | 搜索 arXiv 论文 | ✅ 已实现 |
+
+### 调用链
+```
+paper_routes.py (API层)
+    ↓ POST /api/papers/search
+paper_service.py (Service层)
+    ↓ search_arxiv()
+agent.run_tool("arxiv_search")
+    ↓
+arxiv_search_tool.py (Tool层)
+    ↓ subprocess curl
+arXiv API (https://export.arxiv.org/api/query)
+```
+
+### Mock 测试结果
+```
+=== arXiv Search Mock Tests ===
+[PASS] 解析返回 3 篇论文
+[PASS] 所有论文字段完整
+[PASS] 第一篇论文数据正确
+[PASS] DOI 提取正确
+[PASS] PDF URL 提取正确
+[PASS] 空关键词拦截正确
+[PASS] 纯空格关键词拦截正确
+[PASS] max_results 限制正确
+[PASS] 空 feed 返回空列表
+结果: 9 passed, 0 failed, 9 total
+```
+
+### 待验证
+- 等 arXiv 限流恢复后，运行 live 测试：
+  ```bash
+  RUN_LIVE_ARXIV_TEST=1 conda run -n Zhixing python test_arxiv_search_live.py
+  ```
+
+### 下一步
+- 等待 arXiv 限流恢复，手动验证 live 测试
+- Phase 2 继续：Semantic Scholar 搜索适配器
+
+---
+
+## [Phase 2] OpenAlex 默认搜索源 - 2026-06-04
+
+### 完成内容
+- ✅ 将论文搜索默认源从 arXiv 改为 OpenAlex
+- ✅ 实现 OpenAlex 搜索工具（openalex_search_tool.py）
+- ✅ 实现 Provider 分发路由（paper_search_provider.py）
+- ✅ 更新 Schema（PaperSearchRequest 加 provider 字段，PaperSearchResult 加新字段）
+- ✅ 更新 Service（search_arxiv → search_papers，走 provider 分发）
+- ✅ 更新 Route（传递 provider 参数）
+- ✅ 注册 OpenAlex 工具到 registry
+- ✅ 实现 abstract_inverted_index 还原函数
+- ✅ 创建 OpenAlex JSON fixture
+- ✅ 创建 OpenAlex mock 测试（34 个 case，全部通过）
+- ✅ 创建 Provider 分发测试（8 个 case，全部通过）
+- ✅ 创建 Live 测试（默认跳过）
+- ✅ 原有 arXiv mock 测试仍通过（9 个 case）
+
+### 遇到的问题
+1. **abstract_inverted_index 还原测试期望值错误**：倒排索引还原后词序由 position 决定，修正了测试期望值
+2. **pdf_url 空值处理**：JSON null 值经 _safe_get 后返回空字符串而非 None，修正了测试断言
+
+### 关键决策
+1. **Provider 分发架构**：新增 paper_search_provider.py 统一分发，service 层不再写死工具调用
+2. **arXiv 降级为可选 provider**：默认走 OpenAlex，显式传 `provider=arxiv` 才走 arXiv
+3. **未实现的 provider 返回结构化错误**：crossref / semantic_scholar 返回 provider_not_implemented
+4. **OpenAlex 使用 Authorization Bearer 头**：API Key 从环境变量读取
+5. **独立 cache 和 rate limiter**：OpenAlex 和 arXiv 各自独立
+
+### 新增文件清单
+| 文件 | 职责 |
+|---|---|
+| `app/tools/paper_search/openalex_search_tool.py` | OpenAlex 搜索工具 |
+| `app/tools/paper_search/paper_search_provider.py` | Provider 分发路由 |
+| `fixtures/openalex_sample_response.json` | OpenAlex mock fixture |
+| `test_paper_search_openalex.py` | OpenAlex mock 测试（34 case） |
+| `test_paper_search_provider.py` | Provider 分发测试（8 case） |
+| `test_paper_search_live.py` | Live 测试（默认跳过） |
+
+### 修改文件清单
+| 文件 | 修改内容 |
+|---|---|
+| `.env` | 添加 OPENALEX_API_KEY、PAPER_SEARCH_DEFAULT_PROVIDER、CONTACT_EMAIL |
+| `app/core/config.py` | 添加 OpenAlex 配置项 |
+| `app/schemas/paper_schema.py` | PaperSearchRequest 加 provider，PaperSearchResult 加新字段 |
+| `app/services/paper_service.py` | search_arxiv → search_papers |
+| `app/api/routes/paper_routes.py` | 传递 provider 参数 |
+| `app/tools/registry.py` | 注册 openalex_search_tool |
+
+### 调用链
+```
+POST /api/papers/search
+  → paper_routes.py (接收 PaperSearchRequest)
+    → paper_service.py.search_papers(query, max_results, provider)
+      → paper_search_provider.py.search_papers(query, max_results, provider)
+        ├─ provider="openalex" → openalex_search_tool.execute()
+        ├─ provider="arxiv"    → arxiv_search_tool.execute()
+        ├─ provider="crossref" → 结构化错误
+        └─ 其他                → 结构化错误
+      → 映射为 PaperSearchResponse
+```
+
+### 测试结果汇总
+```
+OpenAlex mock:  34 passed, 0 failed
+Provider mock:   8 passed, 0 failed
+arXiv mock:      9 passed, 0 failed
+Live test:       默认跳过
+Total:          51 passed, 0 failed
+```
+
+### 下一步
+- 等待 arXiv 限流恢复后，运行 live 测试验证 OpenAlex 真实请求
+- Phase 2 继续：Semantic Scholar / Crossref 可选扩展

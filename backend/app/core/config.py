@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     TEMPLATE_DIR: str = "./uploads/templates"
     EXPORT_DIR: str = "./exports"
 
+    # ============== 论文搜索配置 ==============
+    OPENALEX_API_KEY: str = ""
+    PAPER_SEARCH_DEFAULT_PROVIDER: str = "openalex"
+    CONTACT_EMAIL: str = "lhy020699@gmail.com"
+
     class Config:
         """配置类设置"""
         env_file = ".env"

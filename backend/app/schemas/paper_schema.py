@@ -74,3 +74,38 @@ class PaperUploadResponse(PaperResponse):
     """论文上传响应（包含工具调用信息）"""
     tool_called: List[str] = Field(default_factory=list, description="调用的工具列表")
     tool_results: List[Dict[str, Any]] = Field(default_factory=list, description="工具执行结果")
+
+
+class PaperSearchRequest(BaseModel):
+    """论文搜索请求"""
+    query: str = Field(..., min_length=1, max_length=500, description="搜索关键词")
+    max_results: int = Field(10, ge=1, le=50, description="最大返回数量")
+    provider: str = Field(
+        "openalex",
+        description="搜索源: openalex / arxiv / crossref / semantic_scholar",
+    )
+
+
+class PaperSearchResult(BaseModel):
+    """单篇搜索结果"""
+    title: str = Field(..., description="论文标题")
+    authors: List[str] = Field(default_factory=list, description="作者列表")
+    abstract: Optional[str] = Field(None, description="摘要")
+    doi: Optional[str] = Field(None, description="DOI")
+    url: Optional[str] = Field(None, description="论文链接")
+    pdf_url: Optional[str] = Field(None, description="PDF 链接")
+    published_date: Optional[str] = Field(None, description="发布日期")
+    source: Optional[str] = Field(None, description="来源")
+    citation_count: Optional[int] = Field(None, description="引用数量")
+    open_access: Optional[bool] = Field(None, description="是否开放获取")
+    tags: List[str] = Field(default_factory=list, description="标签/概念")
+    provider: str = Field(..., description="搜索源")
+    external_ids: Dict[str, str] = Field(default_factory=dict, description="外部ID")
+
+
+class PaperSearchResponse(BaseModel):
+    """论文搜索响应"""
+    total: int = Field(..., description="返回数量")
+    provider: str = Field(..., description="搜索源")
+    papers: List[PaperSearchResult] = Field(..., description="论文列表")
+    tool_called: List[str] = Field(default_factory=list, description="调用的工具列表")

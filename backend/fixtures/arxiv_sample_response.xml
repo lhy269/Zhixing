@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/test-sample</id>
+  <title>arXiv Query: search_query=all:distributed+acoustic+sensing</title>
+  <updated>2026-06-04T00:00:00Z</updated>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+
+  <entry>
+    <id>http://arxiv.org/abs/2301.00001v1</id>
+    <title>Distributed Acoustic Sensing for Pipeline Monitoring: A Review</title>
+    <updated>2023-01-01T00:00:00Z</updated>
+    <published>2023-01-01T00:00:00Z</published>
+    <link href="https://arxiv.org/abs/2301.00001v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2301.00001v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This paper reviews distributed acoustic sensing (DAS) technology for pipeline monitoring applications. We discuss the principles of DAS, signal processing techniques, and recent advances in machine learning for event detection.</summary>
+    <category term="physics.geo-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <arxiv:primary_category term="physics.geo-ph"/>
+    <arxiv:doi>10.1000/test.001</arxiv:doi>
+    <author><name>Alice Zhang</name></author>
+    <author><name>Bob Li</name></author>
+    <author><name>Charlie Wang</name></author>
+  </entry>
+
+  <entry>
+    <id>http://arxiv.org/abs/2301.00002v1</id>
+    <title>Real-time Event Classification in φ-OTDR Systems Using Deep Learning</title>
+    <updated>2023-02-15T00:00:00Z</updated>
+    <published>2023-02-15T00:00:00Z</published>
+    <link href="https://arxiv.org/abs/2301.00002v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2301.00002v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a deep learning framework for real-time event classification in phase-sensitive optical time-domain reflectometry (φ-OTDR) systems. The proposed method achieves 98.5% accuracy on a comprehensive dataset of DAS events.</summary>
+    <category term="eess.SP" scheme="http://arxiv.org/schemas/atom"/>
+    <arxiv:primary_category term="eess.SP"/>
+    <author><name>David Chen</name></author>
+    <author><name>Eva Liu</name></author>
+  </entry>
+
+  <entry>
+    <id>http://arxiv.org/abs/2301.00003v2</id>
+    <title>Fault Detection in Fiber Optic Sensing Networks</title>
+    <updated>2023-03-10T00:00:00Z</updated>
+    <published>2023-03-10T00:00:00Z</published>
+    <link href="https://arxiv.org/abs/2301.00003v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2301.00003v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>This study addresses fault detection and localization in fiber optic distributed acoustic sensing networks. We propose a novel signal processing algorithm that improves detection accuracy by 15% over existing methods.</summary>
+    <category term="cs.SD" scheme="http://arxiv.org/schemas/atom"/>
+    <arxiv:primary_category term="cs.SD"/>
+    <arxiv:doi>10.1000/test.003</arxiv:doi>
+    <author><name>Frank Zhao</name></author>
+    <author><name>Grace Xu</name></author>
+    <author><name>Henry Ma</name></author>
+    <author><name>Iris Zhou</name></author>
+  </entry>
+</feed>

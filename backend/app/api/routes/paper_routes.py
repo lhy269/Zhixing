@@ -14,10 +14,38 @@ from ...schemas.paper_schema import (
     PaperResponse,
     PaperListResponse,
     PaperUploadResponse,
+    PaperSearchRequest,
+    PaperSearchResponse,
 )
-from ...core.exceptions import NotFoundException
+from ...core.exceptions import NotFoundException, ValidationException
 
 router = APIRouter(tags=["papers"])
+
+
+@router.post(
+    "/api/papers/search",
+    response_model=PaperSearchResponse,
+)
+def search_papers(
+    data: PaperSearchRequest,
+    db: Session = Depends(get_db),
+):
+    """
+    搜索论文
+
+    - **query**: 搜索关键词（必填）
+    - **max_results**: 最大返回数量（默认 10，最大 50）
+    - **provider**: 搜索源（默认 openalex，可选 arxiv）
+    """
+    service = PaperService(db)
+    try:
+        return service.search_papers(
+            query=data.query,
+            max_results=data.max_results,
+            provider=data.provider,
+        )
+    except ValidationException as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message)
 
 
 @router.post(
