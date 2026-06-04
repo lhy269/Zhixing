@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
 from .db.session import engine
 from .db.base import Base
-from .api.routes import workspace_routes, paper_routes, agent_routes, chunk_routes
+from .api.routes import workspace_routes, paper_routes, agent_routes, chunk_routes, paper_note_routes
 
 
 # 创建 FastAPI 应用
@@ -35,6 +35,7 @@ app.include_router(workspace_routes.router)
 app.include_router(paper_routes.router)
 app.include_router(agent_routes.router)
 app.include_router(chunk_routes.router)
+app.include_router(paper_note_routes.router)
 
 
 @app.on_event("startup")
