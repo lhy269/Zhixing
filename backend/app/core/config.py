@@ -51,6 +51,20 @@ class Settings(BaseSettings):
     PAPER_SEARCH_DEFAULT_PROVIDER: str = "openalex"
     CONTACT_EMAIL: str = "lhy020699@gmail.com"
 
+    # ============== PDF 索引安全阈值 ==============
+    MAX_PDF_SIZE_MB: int = 30
+    MAX_PAGES_PER_INDEX: int = 1000  # 单篇最大页数
+    MAX_CHUNKS_PER_PAPER: int = 300
+    CHUNK_BATCH_SIZE: int = 20
+    EMBEDDING_BATCH_SIZE: int = 16
+    MAX_CHARS_PER_CHUNK: int = 2400  # 600 tokens × 4 字符/token
+    CHUNK_OVERLAP_CHARS: int = 400   # 100 tokens × 4 字符/token
+    MAX_CHARS_PER_PAGE: int = 8000   # 单页最大字符数
+
+    # ============== 多模态配置 ==============
+    USE_MULTIMODAL: bool = True
+    MIMO_VISION_MODEL: str = "mimo-v2.5"  # 视觉模型
+
     class Config:
         """配置类设置"""
         env_file = ".env"

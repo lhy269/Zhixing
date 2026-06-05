@@ -36,7 +36,13 @@ class ReActAgent:
         self.tool_registry = tool_registry
         self.max_steps = 5
 
-    def run(self, message: str, intent: str, context: Dict = None) -> ReActResult:
+    def run(
+        self,
+        message: str,
+        intent: str,
+        context: Dict = None,
+        agent_run_id: str = None,
+    ) -> ReActResult:
         """
         执行 ReAct 循环
 
@@ -44,6 +50,7 @@ class ReActAgent:
             message: 用户输入
             intent: 意图
             context: 上下文信息
+            agent_run_id: Agent 运行 ID（用于记录 ToolCall）
 
         Returns:
             ReActResult: 执行结果
@@ -57,7 +64,7 @@ class ReActAgent:
 
         if tool_name:
             # 执行工具
-            step = self._execute_tool(tool_name, message, context)
+            step = self._execute_tool(tool_name, message, context, agent_run_id=agent_run_id)
             steps.append(step)
 
             if step.tool_output:
@@ -112,7 +119,13 @@ class ReActAgent:
 
         return tool_name
 
-    def _execute_tool(self, tool_name: str, message: str, context: Dict = None) -> ReActStep:
+    def _execute_tool(
+        self,
+        tool_name: str,
+        message: str,
+        context: Dict = None,
+        agent_run_id: str = None,
+    ) -> ReActStep:
         """
         执行工具
 
@@ -120,6 +133,7 @@ class ReActAgent:
             tool_name: 工具名称
             message: 用户输入
             context: 上下文
+            agent_run_id: Agent 运行 ID（用于记录 ToolCall）
 
         Returns:
             ReActStep: 执行步骤
@@ -142,8 +156,10 @@ class ReActAgent:
         else:
             tool_input = {"query": query}
 
-        # 执行工具
-        tool_result = self.tool_registry.execute_tool(tool_name, **tool_input)
+        # 执行工具（传递 agent_run_id 用于记录 ToolCall）
+        tool_result = self.tool_registry.execute_tool(
+            tool_name, agent_run_id=agent_run_id, **tool_input
+        )
 
         return ReActStep(
             step_type="act",

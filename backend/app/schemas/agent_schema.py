@@ -23,6 +23,7 @@ class AgentChatResponse(BaseModel):
     tool_results: List[Dict[str, Any]] = Field(default_factory=list, description="工具执行结果")
     reasoning_summary: str = Field(default="", description="推理摘要")
     consistency_score: float = Field(default=1.0, description="一致性分数")
+    agent_run_id: Optional[str] = Field(default=None, description="Agent 运行 ID")
 
 
 class AgentToolListResponse(BaseModel):

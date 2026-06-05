@@ -1,0 +1,268 @@
+{
+  "version": "1.0",
+  "description": "知行工作台评测任务集",
+  "tasks": [
+    {
+      "id": "note_01",
+      "type": "paper_note",
+      "name": "论文笔记生成 - 方法提取",
+      "description": "测试能否正确提取论文的核心方法",
+      "input": {
+        "paper_id": "{{paper_id}}"
+      },
+      "expected_fields": ["method"],
+      "evaluation_criteria": "应包含具体的方法描述，如模型名称、算法流程等"
+    },
+    {
+      "id": "note_02",
+      "type": "paper_note",
+      "name": "论文笔记生成 - 问题提取",
+      "description": "测试能否正确提取论文的研究问题",
+      "input": {
+        "paper_id": "{{paper_id}}"
+      },
+      "expected_fields": ["problem"],
+      "evaluation_criteria": "应明确描述研究要解决的问题"
+    },
+    {
+      "id": "note_03",
+      "type": "paper_note",
+      "name": "论文笔记生成 - 贡献提取",
+      "description": "测试能否正确提取论文的主要贡献",
+      "input": {
+        "paper_id": "{{paper_id}}"
+      },
+      "expected_fields": ["contribution"],
+      "evaluation_criteria": "应列出论文的主要创新点和贡献"
+    },
+    {
+      "id": "note_04",
+      "type": "paper_note",
+      "name": "论文笔记生成 - 结果提取",
+      "description": "测试能否正确提取论文的实验结果",
+      "input": {
+        "paper_id": "{{paper_id}}"
+      },
+      "expected_fields": ["results"],
+      "evaluation_criteria": "应包含具体的实验数据或性能指标"
+    },
+    {
+      "id": "note_05",
+      "type": "paper_note",
+      "name": "论文笔记生成 - 局限性提取",
+      "description": "测试能否正确提取论文的局限性",
+      "input": {
+        "paper_id": "{{paper_id}}"
+      },
+      "expected_fields": ["limitations"],
+      "evaluation_criteria": "应指出论文的不足或局限"
+    },
+    {
+      "id": "qa_01",
+      "type": "paper_qa",
+      "name": "文献问答 - 方法问题",
+      "description": "测试能否回答关于论文方法的问题",
+      "input": {
+        "paper_id": "{{paper_id}}",
+        "question": "这篇论文使用了什么方法？"
+      },
+      "evaluation_criteria": "回答应准确描述论文使用的方法，且有来源引用"
+    },
+    {
+      "id": "qa_02",
+      "type": "paper_qa",
+      "name": "文献问答 - 结果问题",
+      "description": "测试能否回答关于实验结果的问题",
+      "input": {
+        "paper_id": "{{paper_id}}",
+        "question": "这篇论文的实验结果如何？"
+      },
+      "evaluation_criteria": "回答应包含具体的实验数据或性能指标"
+    },
+    {
+      "id": "qa_03",
+      "type": "paper_qa",
+      "name": "文献问答 - 创新点问题",
+      "description": "测试能否回答关于创新点的问题",
+      "input": {
+        "paper_id": "{{paper_id}}",
+        "question": "这篇论文的主要创新点是什么？"
+      },
+      "evaluation_criteria": "回答应准确描述论文的创新贡献"
+    },
+    {
+      "id": "qa_04",
+      "type": "paper_qa",
+      "name": "文献问答 - 应用场景",
+      "description": "测试能否回答关于应用场景的问题",
+      "input": {
+        "paper_id": "{{paper_id}}",
+        "question": "这篇论文的方法可以应用在哪些场景？"
+      },
+      "evaluation_criteria": "回答应基于论文内容描述应用场景"
+    },
+    {
+      "id": "qa_05",
+      "type": "paper_qa",
+      "name": "文献问答 - 证据不足",
+      "description": "测试当问题无法回答时是否提示证据不足",
+      "input": {
+        "paper_id": "{{paper_id}}",
+        "question": "这篇论文的作者的生日是什么时候？"
+      },
+      "evaluation_criteria": "应提示证据不足或无法从论文中找到答案"
+    },
+    {
+      "id": "align_01",
+      "type": "project_alignment",
+      "name": "项目对齐 - 可借鉴点",
+      "description": "测试能否识别可借鉴的方法",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["reference_points"],
+      "evaluation_criteria": "应列出至少1个可借鉴的方法或思路"
+    },
+    {
+      "id": "align_02",
+      "type": "project_alignment",
+      "name": "项目对齐 - 风险识别",
+      "description": "测试能否识别项目风险",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["risks"],
+      "evaluation_criteria": "应识别出至少1个潜在风险"
+    },
+    {
+      "id": "align_03",
+      "type": "project_alignment",
+      "name": "项目对齐 - 扩展方向",
+      "description": "测试能否提出扩展方向",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["extension_directions"],
+      "evaluation_criteria": "应提出至少1个可行的扩展方向"
+    },
+    {
+      "id": "align_04",
+      "type": "project_alignment",
+      "name": "项目对齐 - 优先级",
+      "description": "测试能否给出合理的优先级建议",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["priorities"],
+      "evaluation_criteria": "应给出明确的优先级排序"
+    },
+    {
+      "id": "task_01",
+      "type": "task_plan",
+      "name": "任务拆解 - 任务数量",
+      "description": "测试生成的任务数量是否合理",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "evaluation_criteria": "应生成3-7个任务"
+    },
+    {
+      "id": "task_02",
+      "type": "task_plan",
+      "name": "任务拆解 - 任务描述",
+      "description": "测试任务描述是否清晰",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "evaluation_criteria": "每个任务应有清晰的标题和描述"
+    },
+    {
+      "id": "task_03",
+      "type": "task_plan",
+      "name": "任务拆解 - 输入输出",
+      "description": "测试是否定义了输入输出",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["input_info", "output_info"],
+      "evaluation_criteria": "每个任务应有明确的输入和输出"
+    },
+    {
+      "id": "task_04",
+      "type": "task_plan",
+      "name": "任务拆解 - 验收标准",
+      "description": "测试是否定义了验收标准",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["acceptance_criteria"],
+      "evaluation_criteria": "每个任务应有明确的验收标准"
+    },
+    {
+      "id": "code_01",
+      "type": "code_plan",
+      "name": "代码规划 - 文件建议",
+      "description": "测试是否给出了文件级修改建议",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["file_suggestions"],
+      "evaluation_criteria": "应给出具体的文件路径和修改建议"
+    },
+    {
+      "id": "code_02",
+      "type": "code_plan",
+      "name": "代码规划 - 实现步骤",
+      "description": "测试是否给出了实现步骤",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["implementation_steps"],
+      "evaluation_criteria": "应给出按顺序的实现步骤"
+    },
+    {
+      "id": "code_03",
+      "type": "code_plan",
+      "name": "代码规划 - Claude Code 提示词",
+      "description": "测试是否生成了可用的 Claude Code 提示词",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["claude_code_prompt"],
+      "evaluation_criteria": "应生成可直接复制使用的 Claude Code 提示词"
+    },
+    {
+      "id": "code_04",
+      "type": "code_plan",
+      "name": "代码规划 - Cursor 提示词",
+      "description": "测试是否生成了可用的 Cursor 提示词",
+      "input": {
+        "workspace_id": "{{workspace_id}}"
+      },
+      "expected_fields": ["cursor_prompt"],
+      "evaluation_criteria": "应生成可直接复制使用的 Cursor 提示词"
+    },
+    {
+      "id": "report_01",
+      "type": "report_document",
+      "name": "汇报生成 - 章节完整",
+      "description": "测试生成的汇报是否包含完整章节",
+      "input": {
+        "workspace_id": "{{workspace_id}}",
+        "title": "项目进展汇报"
+      },
+      "evaluation_criteria": "应包含引言、方法、结果、结论等章节"
+    },
+    {
+      "id": "report_02",
+      "type": "report_document",
+      "name": "汇报生成 - 内容准确",
+      "description": "测试汇报内容是否基于项目数据",
+      "input": {
+        "workspace_id": "{{workspace_id}}",
+        "title": "研究工作总结"
+      },
+      "evaluation_criteria": "内容应引用实际的论文笔记和任务计划"
+    }
+  ]
+}

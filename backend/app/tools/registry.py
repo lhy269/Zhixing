@@ -4,8 +4,12 @@ Tool Registry
 工具注册中心，管理所有工具。
 """
 
+import uuid
+import logging
 from typing import Dict, List, Optional
 from .base import BaseTool, ToolResult
+
+logger = logging.getLogger(__name__)
 
 
 class ToolRegistry:
@@ -44,17 +48,25 @@ class ToolRegistry:
         """
         return [tool.to_schema() for tool in self._tools.values()]
 
-    def execute_tool(self, name: str, **kwargs) -> ToolResult:
+    def execute_tool(
+        self,
+        name: str,
+        agent_run_id: Optional[str] = None,
+        **kwargs
+    ) -> ToolResult:
         """
         执行工具
 
         Args:
             name: 工具名称
+            agent_run_id: Agent 运行 ID（用于记录 ToolCall）
             **kwargs: 工具参数
 
         Returns:
             ToolResult: 工具执行结果
         """
+        import time
+
         tool = self.get_tool(name)
         if not tool:
             return ToolResult(
@@ -62,7 +74,63 @@ class ToolRegistry:
                 error=f"Tool not found: {name}",
                 tool_name=name,
             )
-        return tool.run(**kwargs)
+
+        # 如果有 agent_run_id，记录 ToolCall
+        tool_call_id = None
+        if agent_run_id:
+            try:
+                from ..db.session import SessionLocal
+                from ..models.tool_call import ToolCall
+                from ..repositories.tool_call_repo import ToolCallRepository
+
+                db = SessionLocal()
+                tool_call_repo = ToolCallRepository(db)
+
+                tool_call = ToolCall(
+                    id=str(uuid.uuid4()),
+                    agent_run_id=agent_run_id,
+                    tool_name=name,
+                    tool_input=kwargs,
+                )
+                tool_call_repo.create(tool_call)
+                tool_call_id = tool_call.id
+                db.commit()
+                db.close()
+            except Exception as e:
+                logger.warning(f"Failed to create ToolCall record: {e}")
+
+        # 执行工具
+        start_time = time.time()
+        result = tool.run(**kwargs)
+        elapsed_ms = int((time.time() - start_time) * 1000)
+
+        # 更新 ToolCall 记录
+        if tool_call_id:
+            try:
+                from ..db.session import SessionLocal
+                from ..repositories.tool_call_repo import ToolCallRepository
+
+                db = SessionLocal()
+                tool_call_repo = ToolCallRepository(db)
+
+                if result.success:
+                    tool_call_repo.complete(
+                        tool_call_id,
+                        tool_output=result.data,
+                        latency_ms=elapsed_ms,
+                    )
+                else:
+                    tool_call_repo.fail(
+                        tool_call_id,
+                        error_message=result.error,
+                        latency_ms=elapsed_ms,
+                    )
+                db.commit()
+                db.close()
+            except Exception as e:
+                logger.warning(f"Failed to update ToolCall record: {e}")
+
+        return result
 
 
 # 创建全局工具注册中心
@@ -89,6 +157,7 @@ from .paper_search.arxiv_search_tool import arxiv_search_tool
 from .paper_search.openalex_search_tool import openalex_search_tool
 from .document.pdf_chunker import pdf_chunker_tool
 from .document.pdf_to_markdown import pdf_to_markdown_tool
+from .document.pdf_index_estimator import pdf_index_estimator_tool
 from .rag.chunk_embedder import chunk_embedder_tool
 from .rag.rag_retriever import rag_retriever_tool
 from .document.paper_note_extractor import paper_note_extractor_tool
@@ -114,6 +183,7 @@ tool_registry.register(tags_extractor_tool)
 tool_registry.register(external_metadata_resolver_tool)
 tool_registry.register(pdf_chunker_tool)
 tool_registry.register(pdf_to_markdown_tool)
+tool_registry.register(pdf_index_estimator_tool)
 tool_registry.register(chunk_embedder_tool)
 tool_registry.register(rag_retriever_tool)
 tool_registry.register(paper_note_extractor_tool)

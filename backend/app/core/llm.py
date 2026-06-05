@@ -148,6 +148,110 @@ class EmbeddingClient:
             raise Exception(f"Embedding API 批量调用失败: {str(e)}")
 
 
+class VisionClient:
+    """视觉模型客户端，用于处理图片/图表"""
+
+    def __init__(self):
+        """初始化视觉模型客户端"""
+        self.client = OpenAI(
+            api_key=settings.MIMO_API_KEY,
+            base_url=settings.MIMO_BASE_URL,
+        )
+        self.model = settings.MIMO_VISION_MODEL
+
+    def describe_image(self, image_path: str, prompt: str = None) -> str:
+        """
+        描述图片内容
+
+        Args:
+            image_path: 图片路径
+            prompt: 自定义提示词
+
+        Returns:
+            str: 图片描述
+        """
+        import base64
+
+        try:
+            # 读取图片并转为 base64
+            with open(image_path, "rb") as f:
+                image_data = base64.b64encode(f.read()).decode("utf-8")
+
+            # 构建消息
+            if prompt is None:
+                prompt = "请详细描述这张图片/图表的内容，包括：1) 图表类型；2) 主要数据/趋势；3) 关键发现。用中文回答。"
+
+            messages = [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/png;base64,{image_data}"
+                            },
+                        },
+                    ],
+                }
+            ]
+
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                max_tokens=1000,
+            )
+            return response.choices[0].message.content
+
+        except Exception as e:
+            return f"[图片描述失败: {str(e)}]"
+
+    def describe_image_from_bytes(self, image_bytes: bytes, prompt: str = None) -> str:
+        """
+        从字节数据描述图片
+
+        Args:
+            image_bytes: 图片字节数据
+            prompt: 自定义提示词
+
+        Returns:
+            str: 图片描述
+        """
+        import base64
+
+        try:
+            image_data = base64.b64encode(image_bytes).decode("utf-8")
+
+            if prompt is None:
+                prompt = "请详细描述这张图片/图表的内容，包括：1) 图表类型；2) 主要数据/趋势；3) 关键发现。用中文回答。"
+
+            messages = [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": prompt},
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": f"data:image/png;base64,{image_data}"
+                            },
+                        },
+                    ],
+                }
+            ]
+
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                max_tokens=1000,
+            )
+            return response.choices[0].message.content
+
+        except Exception as e:
+            return f"[图片描述失败: {str(e)}]"
+
+
 # 创建全局客户端实例
 llm_client = LLMClient(provider="mimo")
 embedding_client = EmbeddingClient()
+vision_client = VisionClient()

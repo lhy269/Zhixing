@@ -1,13 +1,18 @@
 """
 Chunk Embedder
 
-将文本片段向量化并写入 ChromaDB。
+将文本片段向量化并写入 ChromaDB，支持分批处理。
 """
 
+import gc
+import logging
 import chromadb
 from typing import List, Dict, Any
 from ..base import BaseTool, ToolResult
 from ...core.llm import embedding_client
+from ...core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class ChunkEmbedderTool(BaseTool):
@@ -85,38 +90,72 @@ class ChunkEmbedderTool(BaseTool):
             # 先删除该论文的旧数据
             self._delete_paper_chunks(collection, paper_id)
 
-            # 准备数据
-            ids = []
-            documents = []
-            metadatas = []
+            # 分批处理
+            batch_size = settings.EMBEDDING_BATCH_SIZE
+            total_indexed = 0
 
-            for chunk in chunks:
-                chunk_id = f"{paper_id}_{chunk['chunk_index']}"
-                ids.append(chunk_id)
-                documents.append(chunk["text"])
-                # ChromaDB 不支持 None 值，需要转换为默认值
-                metadatas.append({
-                    "paper_id": str(paper_id),
-                    "workspace_id": str(workspace_id),
-                    "chunk_index": int(chunk["chunk_index"]),
-                    "page_start": int(chunk.get("page_start") or 0),
-                    "page_end": int(chunk.get("page_end") or 0),
-                    "section_title": str(chunk.get("section_title") or ""),
-                })
+            for i in range(0, len(chunks), batch_size):
+                batch = chunks[i:i + batch_size]
 
-            # 批量添加
-            collection.add(
-                ids=ids,
-                documents=documents,
-                metadatas=metadatas,
-            )
+                ids = []
+                documents = []
+                metadatas = []
+                embeddings = []
+
+                for chunk in batch:
+                    chunk_id = f"{paper_id}_{chunk['chunk_index']}"
+                    ids.append(chunk_id)
+                    documents.append(chunk["text"])
+                    metadatas.append({
+                        "paper_id": str(paper_id),
+                        "workspace_id": str(workspace_id),
+                        "chunk_index": int(chunk["chunk_index"]),
+                        "page_start": int(chunk.get("page_start") or 0),
+                        "page_end": int(chunk.get("page_end") or 0),
+                        "section_title": str(chunk.get("section_title") or ""),
+                    })
+
+                # 使用 OpenAI embedding API 获取向量
+                try:
+                    batch_embeddings = embedding_client.embed_batch(documents)
+                    embeddings = batch_embeddings
+                    logger.debug(f"Embedding batch {i // batch_size + 1}: 获取 {len(batch_embeddings)} 个向量")
+                except Exception as e:
+                    logger.warning(f"Embedding API 调用失败，使用空向量: {e}")
+                    # 如果 embedding API 失败，使用空向量
+                    embeddings = None
+
+                # 批量添加（带 embedding）
+                if embeddings:
+                    collection.add(
+                        ids=ids,
+                        documents=documents,
+                        metadatas=metadatas,
+                        embeddings=embeddings,
+                    )
+                else:
+                    # 如果没有 embedding，让 ChromaDB 使用默认的
+                    collection.add(
+                        ids=ids,
+                        documents=documents,
+                        metadatas=metadatas,
+                    )
+
+                total_indexed += len(batch)
+                logger.debug(f"Embedding batch {i // batch_size + 1}: {len(batch)} chunks 写入完成")
+
+                # 清理内存
+                del ids, documents, metadatas, embeddings
+                gc.collect()
+
+            logger.info(f"Embedding 完成：{total_indexed} chunks 写入 {collection_name}")
 
             return ToolResult(
                 success=True,
                 data={
                     "paper_id": paper_id,
                     "collection_name": collection_name,
-                    "chunks_indexed": len(chunks),
+                    "chunks_indexed": total_indexed,
                 },
                 tool_name=self.name,
             )

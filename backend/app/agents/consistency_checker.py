@@ -33,7 +33,13 @@ class ConsistencyChecker:
         self.react_agent = ReActAgent()
         self.num_candidates = 3
 
-    def check(self, message: str, intent: str, context: Dict = None) -> ConsistencyResult:
+    def check(
+        self,
+        message: str,
+        intent: str,
+        context: Dict = None,
+        agent_run_id: str = None,
+    ) -> ConsistencyResult:
         """
         执行自我一致性校验
 
@@ -41,6 +47,7 @@ class ConsistencyChecker:
             message: 用户输入
             intent: 意图
             context: 上下文
+            agent_run_id: Agent 运行 ID（用于记录 ToolCall）
 
         Returns:
             ConsistencyResult: 校验结果
@@ -48,7 +55,7 @@ class ConsistencyChecker:
         # 判断是否需要自我一致性
         if intent not in self.HIGH_RISK_INTENTS:
             # 低风险任务，直接执行
-            result = self.react_agent.run(message, intent, context)
+            result = self.react_agent.run(message, intent, context, agent_run_id=agent_run_id)
             return ConsistencyResult(
                 success=True,
                 best_result=result,
@@ -60,7 +67,7 @@ class ConsistencyChecker:
         # 高风险任务，生成多个候选方案
         candidates = []
         for i in range(self.num_candidates):
-            result = self.react_agent.run(message, intent, context)
+            result = self.react_agent.run(message, intent, context, agent_run_id=agent_run_id)
             candidates.append(result)
 
         # 选择最佳方案

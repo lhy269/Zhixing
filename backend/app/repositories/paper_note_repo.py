@@ -61,6 +61,23 @@ class PaperNoteRepository:
             .all()
         )
 
+    def get_by_workspace(self, workspace_id: str) -> List[PaperNote]:
+        """
+        获取工作区的所有笔记
+
+        Args:
+            workspace_id: 工作区 ID
+
+        Returns:
+            List[PaperNote]: 笔记列表
+        """
+        return (
+            self.db.query(PaperNote)
+            .filter(PaperNote.workspace_id == workspace_id)
+            .order_by(desc(PaperNote.created_at))
+            .all()
+        )
+
     def get_latest_by_paper_id(self, paper_id: str) -> Optional[PaperNote]:
         """
         获取论文的最新笔记
