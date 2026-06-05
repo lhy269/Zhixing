@@ -59,11 +59,11 @@ async def startup_event():
                 description="系统默认工作区，用于存放上传的文献",
             )
             repo.create(data, "default")
-            print("✅ 默认工作区已创建")
+            print("[OK] 默认工作区已创建")
     finally:
         db.close()
 
-    print(f"✅ {settings.APP_NAME} v{settings.APP_VERSION} 启动成功")
+    print(f"[OK] {settings.APP_NAME} v{settings.APP_VERSION} 启动成功")
 
 
 @app.on_event("shutdown")

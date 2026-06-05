@@ -5,19 +5,19 @@ arXiv 搜索功能 Live 测试
 设置环境变量 RUN_LIVE_ARXIV_TEST=1 后才会执行。
 
 用法：
-    RUN_LIVE_ARXIV_TEST=1 conda run -n Zhixing python test_arxiv_search_live.py
+    RUN_LIVE_ARXIV_TEST=1 conda run -n Zhixing python -m pytest tests/test_arxiv_search_live.py -v
 """
 
-import sys
 import os
 import time
 
-sys.path.insert(0, os.path.dirname(__file__))
+import pytest
 
 # 默认跳过 live 测试
-if os.environ.get("RUN_LIVE_ARXIV_TEST") != "1":
-    print("[SKIP] Live 测试已跳过。设置 RUN_LIVE_ARXIV_TEST=1 后运行。")
-    sys.exit(0)
+pytestmark = pytest.mark.skipif(
+    os.environ.get("RUN_LIVE_ARXIV_TEST") != "1",
+    reason="Live 测试已跳过。设置 RUN_LIVE_ARXIV_TEST=1 后运行。"
+)
 
 from app.tools.paper_search.arxiv_search_tool import arxiv_search_tool
 

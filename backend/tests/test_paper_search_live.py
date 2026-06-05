@@ -5,19 +5,19 @@ Paper Search Live 测试
 设置环境变量 RUN_LIVE_PAPER_SEARCH_TEST=1 后才会执行。
 
 用法：
-    RUN_LIVE_PAPER_SEARCH_TEST=1 python test_paper_search_live.py
+    RUN_LIVE_PAPER_SEARCH_TEST=1 python -m pytest tests/test_paper_search_live.py -v
 """
 
-import sys
 import os
 import time
 
-sys.path.insert(0, os.path.dirname(__file__))
+import pytest
 
 # 默认跳过
-if os.environ.get("RUN_LIVE_PAPER_SEARCH_TEST") != "1":
-    print("[SKIP] Live test disabled. Set RUN_LIVE_PAPER_SEARCH_TEST=1 to run.")
-    sys.exit(0)
+pytestmark = pytest.mark.skipif(
+    os.environ.get("RUN_LIVE_PAPER_SEARCH_TEST") != "1",
+    reason="Live test disabled. Set RUN_LIVE_PAPER_SEARCH_TEST=1 to run."
+)
 
 
 def test_openalex_live():

@@ -9,6 +9,7 @@ venv/
 *.egg-info/
 dist/
 build/
+.pytest_cache/
 
 # Environment
 .env
@@ -16,6 +17,7 @@ build/
 
 # Database
 *.db
+*.sqlite
 *.sqlite3
 
 # IDE
@@ -31,6 +33,15 @@ Thumbs.db
 # Uploads & Exports
 backend/uploads/
 backend/exports/
+backend/storage/
+
+# ChromaDB
+backend/chroma_db/
+backend/.chroma/
+
+# Test & Debug Output
+backend/test_output.md
+backend/debug_output.*
 
 # Logs
 *.log

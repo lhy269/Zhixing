@@ -88,6 +88,7 @@ from .paper_search.external_metadata_resolver import external_metadata_resolver_
 from .paper_search.arxiv_search_tool import arxiv_search_tool
 from .paper_search.openalex_search_tool import openalex_search_tool
 from .document.pdf_chunker import pdf_chunker_tool
+from .document.pdf_to_markdown import pdf_to_markdown_tool
 from .rag.chunk_embedder import chunk_embedder_tool
 from .rag.rag_retriever import rag_retriever_tool
 from .document.paper_note_extractor import paper_note_extractor_tool
@@ -112,6 +113,7 @@ tool_registry.register(citation_extractor_tool)
 tool_registry.register(tags_extractor_tool)
 tool_registry.register(external_metadata_resolver_tool)
 tool_registry.register(pdf_chunker_tool)
+tool_registry.register(pdf_to_markdown_tool)
 tool_registry.register(chunk_embedder_tool)
 tool_registry.register(rag_retriever_tool)
 tool_registry.register(paper_note_extractor_tool)
