@@ -13,7 +13,20 @@ build/
 
 # Environment
 .env
+.env.*
+!.env.example
+!.env.*.example
 .venv
+
+# Secrets & local credentials
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*secret*
+*credential*
+*token*
 
 # Database
 *.db
@@ -45,3 +58,9 @@ backend/debug_output.*
 
 # Logs
 *.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/

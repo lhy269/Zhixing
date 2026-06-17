@@ -19,14 +19,15 @@
 
 - Python 3.10+
 - Node.js 18+ (前端开发)
-- SQLite / PostgreSQL
+- PostgreSQL（推荐）/ SQLite（本地调试）
+- Redis + Celery（异步任务队列）
 
 ### 安装
 
 ```bash
 # 克隆项目
-git clone https://github.com/your-username/zhixing-workbench.git
-cd zhixing-workbench
+git clone https://github.com/lhy269/Zhixing.git
+cd Zhixing
 
 # 安装后端依赖
 cd backend
@@ -41,6 +42,9 @@ python scripts/dev/init_db.py
 
 # 启动后端
 python run.py
+
+# 启动 Celery Worker（另开一个终端）
+celery -A app.core.celery_app.celery_app worker --loglevel=info --pool=solo
 ```
 
 ### Docker 部署
@@ -55,6 +59,10 @@ docker-compose up -d
 # 查看日志
 docker-compose logs -f
 ```
+
+## 技术栈
+
+`Agentic RAG + ReAct + Memory Layer + Skill + MCP + Qdrant + Redis + LLM API + FastAPI + PostgreSQL + Celery`
 
 ## 项目结构
 
