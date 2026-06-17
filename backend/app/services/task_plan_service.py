@@ -83,7 +83,7 @@ class TaskPlanService:
                 workspace_id=workspace_id,
                 title=plan_data.get("title", "任务计划"),
                 description=plan_data.get("description", ""),
-                model_name=settings.MIMO_MODEL,
+                model_name=settings.get_llm_config()["model"],
             )
             self.plan_repo.create(task_plan)
 

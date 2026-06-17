@@ -146,6 +146,14 @@ class MemoryService:
 
         return f"任务计划：{task_plan.title}\n{task_plan.description or ''}"
 
+    def record_usage(self, memory_id: str):
+        """记录 memory 被使用。"""
+        from datetime import datetime
+        try:
+            self.memory_repo.update(memory_id, last_used_at=datetime.utcnow())
+        except Exception as e:
+            logger.warning(f"Failed to record memory usage: {e}")
+
     def _parse_response(self, response: str) -> Dict[str, Any]:
         """解析 LLM 响应"""
         try:

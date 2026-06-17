@@ -4,10 +4,10 @@ RAG Retriever
 根据用户 query 检索相关 chunks。
 """
 
-import chromadb
 from typing import List, Dict, Any
 from ..base import BaseTool, ToolResult
 from ...core.llm import embedding_client
+from ...core.config import settings
 
 
 class RAGRetrieverTool(BaseTool):
@@ -47,7 +47,11 @@ class RAGRetrieverTool(BaseTool):
     def client(self):
         """获取 ChromaDB 客户端"""
         if self._client is None:
-            self._client = chromadb.Client()
+            try:
+                import chromadb
+            except ModuleNotFoundError as exc:
+                raise RuntimeError("ChromaDB 未安装；当前项目默认使用 Qdrant，只有旧版 Chroma retriever 需要安装 chromadb") from exc
+            self._client = chromadb.PersistentClient(path=settings.CHROMA_DIR)
         return self._client
 
     def get_collection(self, name: str):
@@ -79,9 +83,11 @@ class RAGRetrieverTool(BaseTool):
             # 获取集合
             collection = self.get_collection(collection_name)
 
+            query_embedding = embedding_client.embed(query)
+
             # 查询
             results = collection.query(
-                query_texts=[query],
+                query_embeddings=[query_embedding],
                 n_results=top_k,
                 where={"paper_id": paper_id},
             )

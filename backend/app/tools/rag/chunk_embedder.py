@@ -1,12 +1,11 @@
 """
 Chunk Embedder
 
-将文本片段向量化并写入 ChromaDB，支持分批处理。
+将文本片段向量化并写入旧版 ChromaDB，支持分批处理。
 """
 
 import gc
 import logging
-import chromadb
 from typing import List, Dict, Any
 from ..base import BaseTool, ToolResult
 from ...core.llm import embedding_client
@@ -19,7 +18,7 @@ class ChunkEmbedderTool(BaseTool):
     """片段向量化工具"""
 
     name = "chunk_embedder"
-    description = "将文本片段向量化并写入 ChromaDB"
+    description = "将文本片段向量化并写入旧版 ChromaDB"
     parameters = {
         "type": "object",
         "properties": {
@@ -41,6 +40,10 @@ class ChunkEmbedderTool(BaseTool):
             "collection_name": {
                 "type": "string",
                 "description": "ChromaDB 集合名，默认 'paper_chunks'"
+            },
+            "reset_collection": {
+                "type": "boolean",
+                "description": "是否在写入前清理该论文的旧向量，默认 false"
             }
         },
         "required": ["paper_id", "workspace_id", "chunks"]
@@ -55,7 +58,11 @@ class ChunkEmbedderTool(BaseTool):
     def client(self):
         """获取 ChromaDB 客户端"""
         if self._client is None:
-            self._client = chromadb.Client()
+            try:
+                import chromadb
+            except ModuleNotFoundError as exc:
+                raise RuntimeError("ChromaDB 未安装；当前项目默认使用 Qdrant，只有旧版 Chroma embedder 需要安装 chromadb") from exc
+            self._client = chromadb.PersistentClient(path=settings.CHROMA_DIR)
         return self._client
 
     def get_collection(self, name: str):
@@ -70,6 +77,7 @@ class ChunkEmbedderTool(BaseTool):
         workspace_id: str,
         chunks: List[Dict[str, Any]],
         collection_name: str = "paper_chunks",
+        reset_collection: bool = False,
     ) -> ToolResult:
         """
         执行向量化并写入 ChromaDB
@@ -87,8 +95,21 @@ class ChunkEmbedderTool(BaseTool):
             # 获取集合
             collection = self.get_collection(collection_name)
 
-            # 先删除该论文的旧数据
-            self._delete_paper_chunks(collection, paper_id)
+            # 整次重建索引时只清理一次，避免流式 batch 互相删除。
+            if reset_collection:
+                self._delete_paper_chunks(collection, paper_id)
+
+            if not chunks:
+                return ToolResult(
+                    success=True,
+                    data={
+                        "paper_id": paper_id,
+                        "collection_name": collection_name,
+                        "chunks_indexed": 0,
+                        "reset_collection": reset_collection,
+                    },
+                    tool_name=self.name,
+                )
 
             # 分批处理
             batch_size = settings.EMBEDDING_BATCH_SIZE

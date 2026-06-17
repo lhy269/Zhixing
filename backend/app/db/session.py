@@ -10,12 +10,16 @@ from sqlalchemy.ext.declarative import declarative_base
 from ..core.config import settings
 
 
-# 创建数据库引擎
-engine = create_engine(
-    settings.DATABASE_URL,
-    connect_args={"check_same_thread": False},  # SQLite 需要此参数
-    echo=settings.DEBUG,  # 调试模式下打印 SQL 语句
-)
+def _engine_kwargs(database_url: str) -> dict:
+    """按数据库类型生成 SQLAlchemy engine 参数。"""
+    kwargs = {"echo": settings.DEBUG, "pool_pre_ping": True}
+    if database_url.startswith("sqlite"):
+        kwargs["connect_args"] = {"check_same_thread": False}
+    return kwargs
+
+
+# 创建数据库引擎，兼容 SQLite / PostgreSQL / MySQL
+engine = create_engine(settings.DATABASE_URL, **_engine_kwargs(settings.DATABASE_URL))
 
 # 创建会话工厂
 SessionLocal = sessionmaker(

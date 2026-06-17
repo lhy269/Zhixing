@@ -17,6 +17,14 @@ from .report_template import ReportTemplate
 from .report_document import ReportDocument
 from .memory_event import MemoryEvent
 from .user_memory import UserMemory
+from .knowledge_source import KnowledgeSource
+from .knowledge_source_version import KnowledgeSourceVersion
+from .knowledge_chunk import KnowledgeChunk
+from .vector_index_record import VectorIndexRecord
+from .wiki_page import WikiPage
+from .wiki_item import WikiItem
+from .agent_step import AgentStep
+from .retrieval_trace import RetrievalTrace
 
 __all__ = [
     "Workspace",
@@ -36,4 +44,12 @@ __all__ = [
     "ReportDocument",
     "MemoryEvent",
     "UserMemory",
+    "KnowledgeSource",
+    "KnowledgeSourceVersion",
+    "KnowledgeChunk",
+    "VectorIndexRecord",
+    "WikiPage",
+    "WikiItem",
+    "AgentStep",
+    "RetrievalTrace",
 ]

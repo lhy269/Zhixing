@@ -157,9 +157,13 @@ from .paper_search.arxiv_search_tool import arxiv_search_tool
 from .paper_search.openalex_search_tool import openalex_search_tool
 from .document.pdf_chunker import pdf_chunker_tool
 from .document.pdf_to_markdown import pdf_to_markdown_tool
+from .document.document_to_markdown import document_to_markdown_tool
 from .document.pdf_index_estimator import pdf_index_estimator_tool
 from .rag.chunk_embedder import chunk_embedder_tool
 from .rag.rag_retriever import rag_retriever_tool
+from .rag.bm25_retriever import bm25_retriever_tool
+from .rag.hybrid_retriever import hybrid_retriever_tool
+from .rag.reranker import reranker_tool
 from .document.paper_note_extractor import paper_note_extractor_tool
 from .document.paper_note_validator import paper_note_validator_tool
 
@@ -183,8 +187,12 @@ tool_registry.register(tags_extractor_tool)
 tool_registry.register(external_metadata_resolver_tool)
 tool_registry.register(pdf_chunker_tool)
 tool_registry.register(pdf_to_markdown_tool)
+tool_registry.register(document_to_markdown_tool)
 tool_registry.register(pdf_index_estimator_tool)
 tool_registry.register(chunk_embedder_tool)
 tool_registry.register(rag_retriever_tool)
+tool_registry.register(bm25_retriever_tool)
+tool_registry.register(hybrid_retriever_tool)
+tool_registry.register(reranker_tool)
 tool_registry.register(paper_note_extractor_tool)
 tool_registry.register(paper_note_validator_tool)

@@ -101,7 +101,7 @@ class ProjectAlignmentService:
                 risks=alignment_data.get("risks", []),
                 priorities=alignment_data.get("priorities", []),
                 overall_summary=alignment_data.get("overall_summary", ""),
-                model_name=settings.MIMO_MODEL,
+                model_name=settings.get_llm_config()["model"],
                 paper_count=len(paper_notes),
             )
             self.alignment_repo.create(alignment)

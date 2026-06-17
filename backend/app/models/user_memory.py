@@ -30,6 +30,9 @@ class UserMemory(Base):
 
     # 元数据
     confidence = Column(Float, default=0.5, comment="置信度：0-1")
+    status = Column(String(20), default="active", comment="状态：active/archived/rejected")
+    last_used_at = Column(DateTime, nullable=True, comment="最后使用时间")
+    user_confirmed = Column(Float, default=0.0, comment="用户确认度：0=未确认, 1=已确认")
 
     # 时间戳
     created_at = Column(DateTime, default=datetime.utcnow, comment="创建时间")

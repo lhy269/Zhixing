@@ -17,38 +17,47 @@ class IntentRouter:
         "paper_search": {
             "keywords": ["搜索", "查找", "找论文", "找文献", "search", "find", "论文", "文献"],
             "description": "搜索论文",
+            "skill": None,
         },
         "arxiv_search": {
             "keywords": ["arxiv", "预印本", "preprint"],
             "description": "搜索 arXiv 预印本",
+            "skill": None,
         },
         "pdf_upload": {
             "keywords": ["上传", "解析PDF", "upload", "parse", "pdf"],
             "description": "上传并解析 PDF",
+            "skill": None,
         },
         "paper_index": {
             "keywords": ["索引", "index", "向量化", "embed", "切分", "chunk"],
-            "description": "论文索引（切分、向量化、入库）",
-        },
-        "paper_retrieve": {
-            "keywords": ["检索", "retrieve", "搜索片段", "查找相关内容"],
-            "description": "检索论文相关片段",
+            "description": "论文索引",
+            "skill": None,
         },
         "paper_qa": {
-            "keywords": ["讲什么", "解释", "explain", "what is", "内容", "摘要"],
+            "keywords": ["讲什么", "解释", "explain", "what is", "内容", "摘要", "问答", "question"],
             "description": "论文问答",
+            "skill": "paper_qa",
         },
         "task_planning": {
             "keywords": ["拆解", "任务", "下一步", "task", "plan", "计划"],
             "description": "任务拆解",
+            "skill": None,
         },
         "code_planning": {
             "keywords": ["代码", "修改", "怎么改", "code", "implement", "实现"],
             "description": "代码规划",
+            "skill": None,
         },
         "report_generation": {
-            "keywords": ["汇报", "报告", "report", "生成", "generate"],
+            "keywords": ["汇报", "报告", "report", "生成", "generate", "周报"],
             "description": "生成汇报文档",
+            "skill": "report_writing",
+        },
+        "project_alignment": {
+            "keywords": ["对齐", "分析项目", "alignment", "可借鉴", "风险"],
+            "description": "项目状态对齐",
+            "skill": "project_alignment",
         },
     }
 

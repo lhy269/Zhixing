@@ -8,6 +8,7 @@ import json
 from typing import Dict, Any, List
 from ..base import BaseTool, ToolResult
 from ..rag.rag_retriever import rag_retriever_tool
+from ...core.config import settings
 from ...core.llm import llm_client
 
 
@@ -132,7 +133,7 @@ class PaperNoteExtractorTool(BaseTool):
                     "overall_summary": overall_summary,
                     "read_priority": read_priority,
                     "source_chunk_ids": unique_chunk_ids,
-                    "model_name": "mimo-v2.5-pro",
+                    "model_name": settings.get_llm_config()["model"],
                     "prompt_version": "v1.0",
                 },
                 tool_name=self.name,

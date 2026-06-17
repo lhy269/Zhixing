@@ -30,8 +30,24 @@ class PDFToMarkdownTool(BaseTool):
         "required": ["pdf_path"]
     }
 
-    def execute(self, pdf_path: str, output_path: str = None) -> ToolResult:
-        """一次性执行（兼容旧接口）"""
+    def execute(self, pdf_path: str, output_path: str = None, enable_multimodal: bool | None = None) -> ToolResult:
+        """
+        一次性执行，返回 page-aware markdown。
+
+        Args:
+            pdf_path: PDF 文件路径
+            output_path: 输出路径（可选）
+            enable_multimodal: 是否启用多模态（图片描述）
+                - None: 使用 settings.USE_MULTIMODAL 配置
+                - False: 强制不调用 vision_client
+                - True: 强制启用 vision_client
+
+        Returns:
+            ToolResult with data:
+                - markdown: str (完整 markdown)
+                - pages: list[dict] (每页信息)
+                - stats: dict (统计信息)
+        """
         try:
             if not os.path.exists(pdf_path):
                 return ToolResult(
@@ -41,13 +57,20 @@ class PDFToMarkdownTool(BaseTool):
                 )
 
             # 收集所有页面
+            pages = []
             markdown_parts = []
-            total_pages = 0
             total_chars = 0
 
-            for page_data in self.iter_pages(pdf_path):
+            for page_data in self.iter_pages(pdf_path, enable_multimodal=enable_multimodal):
+                pages.append({
+                    "page_num": page_data["page_num"],
+                    "markdown": page_data["markdown"],
+                    "text": page_data["text"],
+                    "char_count": page_data["char_count"],
+                    "has_image": page_data.get("has_image", False),
+                    "blocks": [],  # 稍后由 block classifier 填充
+                })
                 markdown_parts.append(page_data["markdown"])
-                total_pages = page_data["page_num"]
                 total_chars += page_data["char_count"]
 
             markdown_text = "\n\n".join(markdown_parts)
@@ -61,9 +84,10 @@ class PDFToMarkdownTool(BaseTool):
                 success=True,
                 data={
                     "markdown": markdown_text,
+                    "pages": pages,
                     "output_path": output_path,
                     "stats": {
-                        "total_pages": total_pages,
+                        "total_pages": len(pages),
                         "total_chars": total_chars,
                     }
                 },
@@ -72,12 +96,16 @@ class PDFToMarkdownTool(BaseTool):
         except Exception as e:
             return ToolResult(success=False, error=str(e), tool_name=self.name)
 
-    def iter_pages(self, pdf_path: str) -> Generator[Dict[str, Any], None, None]:
+    def iter_pages(self, pdf_path: str, enable_multimodal: bool | None = None) -> Generator[Dict[str, Any], None, None]:
         """
         流式逐页提取 PDF 文本（生成器）
 
         Args:
             pdf_path: PDF 文件路径
+            enable_multimodal: 是否启用多模态（图片描述）
+                - None: 使用 settings.USE_MULTIMODAL 配置
+                - False: 强制不调用 vision_client
+                - True: 强制启用 vision_client
 
         Yields:
             Dict: 包含 page_num, markdown, char_count, has_image, images, image_descriptions
@@ -109,9 +137,12 @@ class PDFToMarkdownTool(BaseTool):
                 logger.warning(f"页面 {page_num} 字符数 {len(page_text)} 超过限制，截断")
                 page_text = page_text[:settings.MAX_CHARS_PER_PAGE]
 
+            # 确定是否启用多模态
+            use_multimodal = enable_multimodal if enable_multimodal is not None else settings.USE_MULTIMODAL
+
             # 如果有图片且启用了多模态，使用视觉模型生成图片描述
             image_descriptions = []
-            if images and settings.USE_MULTIMODAL:
+            if images and use_multimodal:
                 try:
                     import fitz  # PyMuPDF
                     from ...core.llm import vision_client

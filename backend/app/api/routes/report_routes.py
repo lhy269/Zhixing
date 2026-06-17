@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from ...db.session import get_db
 from ...services.report_document_service import ReportDocumentService
+from ...services.report_workflow_service import ReportWorkflowService
 from ...schemas.report_document_schema import (
     ReportDocumentCreateRequest,
     ReportDocumentResponse,
@@ -17,6 +18,7 @@ from ...schemas.report_document_schema import (
 )
 from ...models.agent_run import AgentRun
 from ...repositories.agent_run_repo import AgentRunRepository
+from ...core.vector_store_factory import get_vector_store
 
 router = APIRouter(prefix="/api/workspaces", tags=["reports"])
 
@@ -58,6 +60,8 @@ async def create_report(
             template_id=request.template_id,
             title=request.title,
             requirements=request.requirements,
+            work_summary=request.work_summary,
+            use_writing_style=request.use_writing_style,
         )
 
         # 3. 更新 AgentRun 记录
@@ -157,4 +161,56 @@ async def get_report(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Failed to get report: {str(e)}"
+        )
+
+
+@router.post("/{workspace_id}/reports/generate-with-evidence")
+async def generate_report_with_evidence(
+    workspace_id: str,
+    title: str = Query(..., description="报告标题"),
+    requirements: str = Query(default="", description="报告要求"),
+    source_ids: str = Query(default=None, description="限定知识源 ID，逗号分隔"),
+    use_wiki: bool = Query(default=True, description="是否使用 Wiki 知识"),
+    db: Session = Depends(get_db),
+):
+    """
+    基于 RAG + Wiki 生成报告。
+
+    - **workspace_id**: 工作区 ID
+    - **title**: 报告标题
+    - **requirements**: 报告要求
+    - **source_ids**: 限定知识源 ID，逗号分隔
+    - **use_wiki**: 是否使用 Wiki 知识
+    """
+    try:
+        vector_store = get_vector_store()
+
+        # 解析 source_ids
+        source_id_list = None
+        if source_ids:
+            source_id_list = [s.strip() for s in source_ids.split(",") if s.strip()]
+
+        service = ReportWorkflowService(db, vector_store)
+        result = service.generate(
+            workspace_id=workspace_id,
+            title=title,
+            requirements=requirements,
+            source_ids=source_id_list,
+            use_wiki=use_wiki,
+        )
+
+        if not result.get("success"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=result.get("error", "报告生成失败"),
+            )
+
+        return result
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Report generation failed: {str(e)}"
         )

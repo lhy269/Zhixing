@@ -13,6 +13,8 @@ def build_report_document_prompt(
     template_headings: list = None,
     title: str = "项目汇报",
     requirements: str = "",
+    work_summary: str = "",
+    writing_style: str = "",
 ) -> str:
     """
     构建汇报文档生成提示词
@@ -25,6 +27,8 @@ def build_report_document_prompt(
         template_headings: 模板标题结构
         title: 文档标题
         requirements: 额外需求
+        work_summary: 用户补充的本阶段工作说明
+        writing_style: 用户写作风格画像 JSON 或文本
 
     Returns:
         str: 提示词
@@ -53,6 +57,14 @@ def build_report_document_prompt(
     if requirements:
         parts.append(f"\n## 额外需求\n{requirements}")
 
+    if work_summary:
+        parts.append(f"\n## 用户补充的本阶段工作\n{work_summary}")
+        parts.append("\n请将这部分内容专业润色、适度扩写，并与其他材料合并，但不要编造未提供的事实。")
+
+    if writing_style:
+        parts.append(f"\n## 用户写作风格\n{writing_style}")
+        parts.append("\n生成时请遵循上述写作风格，包括语气、结构、常用表达和禁用表达。")
+
     parts.extend([
         "\n## 生成要求",
         "\n请生成分章节的汇报内容，要求：",
@@ -60,6 +72,8 @@ def build_report_document_prompt(
         "2. 内容要基于提供的项目信息，不要编造",
         "3. 语言要专业、简洁、有条理",
         "4. 重点突出研究方法、实验结果和创新点",
+        "5. 如果提供了用户补充工作内容，必须自然融入相关章节",
+        "6. 如果提供了用户写作风格，必须按该风格改写表达",
         "\n请用 JSON 格式返回结果，格式如下：",
         """
 ```json

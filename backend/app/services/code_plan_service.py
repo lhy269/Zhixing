@@ -103,7 +103,7 @@ class CodePlanService:
                 implementation_steps=plan_data.get("implementation_steps", []),
                 claude_code_prompt=plan_data.get("claude_code_prompt", ""),
                 cursor_prompt=plan_data.get("cursor_prompt", ""),
-                model_name=settings.MIMO_MODEL,
+                model_name=settings.get_llm_config()["model"],
             )
             self.code_plan_repo.create(code_plan)
             self.db.commit()

@@ -15,8 +15,10 @@ class ReportDocumentRepository:
     def __init__(self, db: Session):
         self.db = db
 
-    def create(self, document: ReportDocument) -> ReportDocument:
+    def create(self, document: ReportDocument | dict) -> ReportDocument:
         """创建汇报文档"""
+        if isinstance(document, dict):
+            document = ReportDocument(**document)
         self.db.add(document)
         self.db.flush()
         return document

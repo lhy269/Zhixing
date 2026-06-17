@@ -66,12 +66,14 @@ class PreflightChecker:
     def check_env_config(self):
         """Check .env configuration completeness"""
         required_vars = [
-            "MIMO_API_KEY",
-            "MIMO_BASE_URL",
-            "MIMO_MODEL",
-            "OPENAI_API_KEY",
-            "OPENAI_BASE_URL",
-            "OPENAI_MODEL",
+            "LLM_PROVIDER",
+            "VISION_PROVIDER",
+            "DEEPSEEK_API_KEY",
+            "DEEPSEEK_BASE_URL",
+            "DEEPSEEK_MODEL",
+            "MINIMAX_API_KEY",
+            "MINIMAX_BASE_URL",
+            "MINIMAX_MODEL",
             "EMBEDDING_API_KEY",
             "EMBEDDING_BASE_URL",
             "EMBEDDING_MODEL",
@@ -115,19 +117,21 @@ class PreflightChecker:
         try:
             from app.core.config import settings
 
-            # Check mimo API Key
-            if settings.MIMO_API_KEY:
-                masked_key = settings.MIMO_API_KEY[:6] + "***" + settings.MIMO_API_KEY[-4:]
-                self.add_result("MIMO API Key", "PASS", f"Configured ({masked_key})")
+            # Check default text LLM API Key
+            llm_config = settings.get_llm_config()
+            if llm_config["api_key"]:
+                masked_key = llm_config["api_key"][:6] + "***" + llm_config["api_key"][-4:]
+                self.add_result(f"{llm_config['provider']} API Key", "PASS", f"Configured ({masked_key})")
             else:
-                self.add_result("MIMO API Key", "FAIL", "Not configured")
+                self.add_result(f"{llm_config['provider']} API Key", "FAIL", "Not configured")
 
-            # Check OpenAI API Key
-            if settings.OPENAI_API_KEY:
-                masked_key = settings.OPENAI_API_KEY[:6] + "***" + settings.OPENAI_API_KEY[-4:]
-                self.add_result("OpenAI API Key", "PASS", f"Configured ({masked_key})")
+            # Check vision/multimodal API Key
+            vision_config = settings.get_llm_config(settings.VISION_PROVIDER)
+            if vision_config["api_key"]:
+                masked_key = vision_config["api_key"][:6] + "***" + vision_config["api_key"][-4:]
+                self.add_result(f"{vision_config['provider']} Vision API Key", "PASS", f"Configured ({masked_key})")
             else:
-                self.add_result("OpenAI API Key", "FAIL", "Not configured")
+                self.add_result(f"{vision_config['provider']} Vision API Key", "FAIL", "Not configured")
 
             # Check Embedding API Key
             if settings.EMBEDDING_API_KEY:
@@ -200,21 +204,21 @@ class PreflightChecker:
             from app.core.config import settings
             from openai import OpenAI
 
-            # Create client directly to avoid proxies issue
+            config = settings.get_llm_config()
             client = OpenAI(
-                api_key=settings.MIMO_API_KEY,
-                base_url=settings.MIMO_BASE_URL,
+                api_key=config["api_key"],
+                base_url=config["base_url"],
             )
 
             response = client.chat.completions.create(
-                model=settings.MIMO_MODEL,
+                model=config["model"],
                 messages=[{"role": "user", "content": "Say OK"}],
                 max_tokens=10,
             )
 
             if response and response.choices:
                 self.add_result("Chat Model", "PASS",
-                              f"{settings.MIMO_MODEL} callable")
+                              f"{config['provider']}:{config['model']} callable")
             else:
                 self.add_result("Chat Model", "FAIL",
                               "Model returned empty response")

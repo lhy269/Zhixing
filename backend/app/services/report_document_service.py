@@ -16,8 +16,8 @@ from ..repositories.task_plan_repo import TaskPlanRepository, TaskItemRepository
 from ..repositories.code_plan_repo import CodePlanRepository
 from ..repositories.report_template_repo import ReportTemplateRepository
 from ..repositories.report_document_repo import ReportDocumentRepository
+from ..repositories.memory_repo import UserMemoryRepository
 from ..models.report_document import ReportDocument
-from ..core.llm import llm_client
 from ..core.config import settings
 from ..prompts.report_document_prompt import (
     build_report_document_prompt,
@@ -25,6 +25,12 @@ from ..prompts.report_document_prompt import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _get_llm_client():
+    """延迟导入 llm_client，避免模块级别初始化。"""
+    from ..core.llm import llm_client
+    return llm_client
 
 
 class ReportDocumentService:
@@ -39,6 +45,7 @@ class ReportDocumentService:
         self.code_plan_repo = CodePlanRepository(db)
         self.template_repo = ReportTemplateRepository(db)
         self.document_repo = ReportDocumentRepository(db)
+        self.memory_repo = UserMemoryRepository(db)
 
     def generate(
         self,
@@ -46,6 +53,8 @@ class ReportDocumentService:
         template_id: str = None,
         title: str = "项目汇报",
         requirements: str = "",
+        work_summary: str = "",
+        use_writing_style: bool = True,
     ) -> Dict[str, Any]:
         """
         生成汇报文档
@@ -55,6 +64,8 @@ class ReportDocumentService:
             template_id: 模板 ID（可选）
             title: 文档标题
             requirements: 额外需求
+            work_summary: 用户补充的本阶段工作说明
+            use_writing_style: 是否注入写作风格画像
 
         Returns:
             Dict: 生成结果
@@ -88,7 +99,19 @@ class ReportDocumentService:
             if template:
                 template_headings = template.headings
 
-        # 6. 构建 prompt 并调用 LLM
+        # 6. 获取最新写作风格画像
+        writing_style = ""
+        if use_writing_style:
+            memories = self.memory_repo.get_by_workspace(
+                workspace_id=workspace_id,
+                memory_type="writing_style",
+                page=1,
+                page_size=1,
+            )
+            if memories:
+                writing_style = memories[0].content
+
+        # 7. 构建 prompt 并调用 LLM
         prompt = build_report_document_prompt(
             workspace_summary=format_workspace_summary(workspace),
             paper_notes_summary=paper_notes_summary,
@@ -97,26 +120,28 @@ class ReportDocumentService:
             template_headings=template_headings,
             title=title,
             requirements=requirements,
+            work_summary=work_summary,
+            writing_style=writing_style,
         )
 
         try:
-            response = llm_client.chat(
+            response = _get_llm_client().chat(
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=4000,
                 temperature=0.3,
             )
 
-            # 7. 解析 JSON 响应
+            # 8. 解析 JSON 响应
             document_data = self._parse_response(response)
 
-            # 8. 保存 ReportDocument
+            # 9. 保存 ReportDocument
             document = ReportDocument(
                 id=str(uuid.uuid4()),
                 workspace_id=workspace_id,
                 template_id=template_id,
                 title=document_data.get("title", title),
                 content=document_data.get("sections", []),
-                model_name=settings.MIMO_MODEL,
+                model_name=settings.get_llm_config()["model"],
                 paper_count=len(paper_notes),
             )
             self.document_repo.create(document)
@@ -124,11 +149,13 @@ class ReportDocumentService:
 
             return {
                 "success": True,
+                "id": document.id,
                 "document_id": document.id,
                 "workspace_id": workspace_id,
                 "title": document.title,
                 "content": document.content,
                 "paper_count": len(paper_notes),
+                "created_at": document.created_at.isoformat(),
             }
 
         except Exception as e:

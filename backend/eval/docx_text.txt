@@ -1,0 +1,119 @@
+周会报告（6月1日）
+
+时间：2026年6月1日
+
+汇报人：吕华洋
+
+- 本周计划
+
+- 理解孔王亮，朱果师兄的前向论文原理部分
+
+- 调研前向传感多点定位的文章
+
+- 执行情况
+
+- [Localization Enhancement of Forward Transmission Distributed Vibration Sensors Using Phase Differentiation Endpoint  Amplification]IEEE Sensors Journal, 2024 (孔王亮)
+
+图 1前向传输差分结构分布式振动传感系统
+
+- Path1:Tx→AOM1→FUT→Coupler2→1→Coupler4→FUT→Rx
+
+- Path2:Tx→AOM1→FUT→Coupler2→AOM2→TDF→Coupler4→FUT→Rx
+
+- 设激光器的的输出光为：
+
+- 经AOM1（100MHz），频率搬移1，这一步给Path1引入频率偏移，使接收端通过相干拍频把光相位信息搬到不同的射频载波上，从而区分两路信号，AOM2（150MHz）同理：
+
+- PZT会在e和e'两处施加相位扰动，当经过e和e'时，Path1和Path2的相位及频率
+
+- BPD接收：LO+Path1+Path2
+
+解调部分：IQ解调（IQ数字下变频+LPF+反正切）+PDEA（相位微分+差分+互相关）
+
+- 将I1(t), I2(t)分别乘以cos(it), -sin(it)，再经LPF去除高频项得到
+
+- 经反正切恢复出相位：
+
+- PDEA：相位微分增强扰动起止端点的突变特征，主要是增强低频信号的定位
+
+- 构造差分信号：
+
+- 推出：
+
+- 互相关估计t2，进而推算振动位置L：
+
+- [Bi-Directional Structure-Based Forward Transmission Distributed Vibration Sensor Utilizing Single Optical Fiber]IoT, 2025, 朱果
+
+- Path1:Coupler→FUT→AOM1→FUT→PD
+
+- Path2:Coupler→FUT→AOM2→TDF→FUT→PD
+
+- IF1和IF2返回近端后，与LO 进行外差相干检测。经IQ解调，得到两路相位信号：
+
+- 构造差分信号：
+
+- 得到：
+
+- 互相关估计t2，得到位置L
+
+另外，TDF的选择，论文LTDF=2km选择依据：
+
+- 假设振动为正弦信号
+
+- 带入，利用三角恒等式：
+
+- 得到：
+
+- 又因为，带入得到：
+
+- 该公式说明两个问题：
+
+- 当fv 很小时，，导致低频信号的幅值很小，定位会变差
+
+- 当Ldelay很大时，由公式得到，则
+
+- 带入，得到：
+
+- 当Ldelay很大时，会减小，则零点就越密。
+
+- AOM的选择要求：
+
+- 为了避免器件噪声和瑞利后向散射相关噪声，频移要>20MHz，即f1，f2均>20MHz
+
+- 振动会导致 IF1 和 IF2 频谱展宽,（B为IF1/IF2带宽，h为振动最大相位幅值，fM为振动最高频率），取f1=100 MHz、f2=150 MHz，间隔为50MHz；单路可用展宽25 MHz。当目标最高振动频率为fM=100 kHz时：h=124rad，
+
+- 因此可支持目标振动频率达到100kHz，最大幅值约 124rad。
+
+因此下一步工作准备使用前向干涉系统做一下双振动定位，采用不同频率的振动源，尝试以下处理方案：
+
+相位解调→频率分离→每个频率单独构造差分信号→每个频率单独互相关求时延→分别换算位置
+
+- [Multi-point vibration positioning method for long-distance forward transmission distributed vibration sensing] OE, 2024. (深大-陈宇徽)
+
+图 2双端自干涉前向传输分布式振动传感架构
+
+- 双端发光：在202.3km光纤两端分别注入两个不同波长的连续光，一个从左往右传，一个从右往左传。
+
+- 两端接收同一个振动信号：振动点它到左端和右端的距离不同，所以两端接收到这个振动信号的时间也不同。时间差记为，通过时间差推断振动位置Z：
+
+- [Dual-stage deep learning for sangac optical fiber sensing multi-event detection and localization]OLT, 2024, (沙特国王)
+
+- 系统是：环路Sagnac干涉型分布式光纤振动传感系统，总长106.25km
+
+- 工作流程：事件信号时域波形→DCT降维→1DCNN预测事件数量→DNN做回归
+
+- 感觉没有太大亮点，作者也没有对时域信号做什么特殊的处理，只采用了一个DCT降维的操作也只是为了降低复杂度，不过后面的网络结构设计可以学一下，之前看的论文都是预先知道事件的数量，然后用深度学习去做定位，这篇是事件数量未知，先通过一个模型输出事件数量再做定位。
+
+对比该作者之前2023年的OE，
+
+[Multievent localization for loop-based Sagnac sensing system using machine learning]
+
+这篇论文就是没用前面的1DCNN来先预测事件数量，其他东西基本一致。
+
+- 启发：是否可以采用一个粗定位+一个精细定位的模型，即先定位到大致区段，然后再通过放大该区间的信号，通过精细模型再进行精细定位？
+
+- 下周计划
+
+- 前向数据采集实验开展
+
+- 前向传感工作调研

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>知行工作台前端改版 Mockup</title>
+    <style>
+      :root {
+        color: #1c1917;
+        background: #f4f3ef;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      body { margin: 0; }
+      .page { max-width: 1240px; margin: 0 auto; padding: 28px; }
+      .title { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 22px; }
+      h1 { margin: 0; font-size: 30px; letter-spacing: 0; }
+      p { color: #625b54; line-height: 1.65; }
+      .shell { display: grid; grid-template-columns: 232px 1fr; min-height: 720px; border: 1px solid #ddd7ce; border-radius: 14px; overflow: hidden; background: white; box-shadow: 0 18px 50px rgba(28,25,23,.08); }
+      .side { background: #23201d; color: white; padding: 18px; }
+      .brand { font-weight: 800; font-size: 18px; margin-bottom: 22px; }
+      .nav { display: grid; gap: 8px; }
+      .nav div { padding: 10px 12px; border-radius: 8px; color: #d7d3ce; }
+      .nav .on { background: #f4f3ef; color: #1c1917; font-weight: 750; }
+      .main { background: #f8f7f4; padding: 22px; }
+      .toolbar { display: flex; justify-content: space-between; gap: 18px; align-items: center; margin-bottom: 18px; }
+      .crumb { font-size: 13px; color: #716a62; }
+      .button { background: #0f766e; color: white; border-radius: 8px; padding: 10px 14px; font-weight: 750; }
+      .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; }
+      .card { background: white; border: 1px solid #e3ded6; border-radius: 10px; padding: 16px; }
+      .card h3 { margin: 0 0 10px; font-size: 16px; }
+      .metric-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+      .metric { background: white; border: 1px solid #e3ded6; border-radius: 10px; padding: 14px; }
+      .metric b { display: block; font-size: 22px; margin-top: 8px; }
+      .report-preview { border-left: 4px solid #0f766e; padding-left: 14px; }
+      .section { padding: 10px 0; border-bottom: 1px solid #eee8df; }
+      .paper { display: grid; gap: 8px; padding: 12px; border: 1px solid #eee8df; border-radius: 8px; margin-bottom: 10px; }
+      .tag { display: inline-flex; background: #ecfdf5; color: #047857; padding: 4px 7px; border-radius: 6px; font-size: 12px; font-weight: 750; }
+      .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px; }
+      .option { border: 1px solid #ded7ce; border-radius: 10px; background: white; padding: 16px; }
+      .option strong { display: block; margin-bottom: 8px; }
+      @media (max-width: 900px) {
+        .shell, .grid, .metric-row, .options { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="title">
+        <div>
+          <h1>改版方向：科研工作台 + 汇报文档入口</h1>
+          <p>把功能从“几个简陋页面”调整为“有明确阶段、文献依据、行动产出和汇报沉淀”的工作台。</p>
+        </div>
+      </div>
+
+      <section class="shell">
+        <aside class="side">
+          <div class="brand">知行工作台</div>
+          <nav class="nav">
+            <div class="on">工作台首页</div>
+            <div>文献库</div>
+            <div>论文阅读</div>
+            <div>项目对齐</div>
+            <div>任务拆解</div>
+            <div>代码规划</div>
+            <div class="on">汇报文档</div>
+            <div>运行轨迹</div>
+          </nav>
+        </aside>
+        <section class="main">
+          <div class="toolbar">
+            <div>
+              <div class="crumb">分布式光纤入侵识别研究 / 汇报文档</div>
+              <h1>本周科研进展汇报</h1>
+            </div>
+            <div class="button">生成汇报草稿</div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric">已读论文<b>8</b></div>
+            <div class="metric">有效证据<b>42</b></div>
+            <div class="metric">任务完成<b>3/7</b></div>
+            <div class="metric">可写章节<b>5</b></div>
+          </div>
+
+          <div class="grid">
+            <article class="card report-preview">
+              <h3>汇报草稿预览</h3>
+              <div class="section"><b>一、本周完成工作</b><p>完成开放集识别与 DAS 入侵检测相关论文筛选，重点阅读 3 篇，并生成结构化笔记。</p></div>
+              <div class="section"><b>二、关键结论</b><p>Unknown rejection 方法可借鉴，但直接迁移到 DAS 数据仍存在样本分布与评价指标差异。</p></div>
+              <div class="section"><b>三、下周计划</b><p>整理 baseline 对比表，设计 unknown class 实验划分，并生成代码实现提示词。</p></div>
+            </article>
+            <aside class="card">
+              <h3>内容来源</h3>
+              <div class="paper"><b>结构化笔记</b><span class="tag">带 evidence</span><p>问题、方法、贡献、实验、局限性。</p></div>
+              <div class="paper"><b>论文问答</b><span class="tag">引用页码</span><p>围绕单篇论文的关键问答。</p></div>
+              <div class="paper"><b>任务计划</b><span class="tag">验收标准</span><p>本周完成项与下周计划。</p></div>
+            </aside>
+          </div>
+        </section>
+      </section>
+
+      <section class="options">
+        <div class="option"><strong>A. 只补汇报入口</strong><p>最快，但整体视觉仍然一般，不解决你说的“丑”。</p></div>
+        <div class="option"><strong>B. 汇报文档 + 全局视觉重做</strong><p>推荐。补齐产品闭环，同时把导航、卡片、信息密度、色彩和首页都改成工作台质感。</p></div>
+        <div class="option"><strong>C. 恢复 React 技术栈再美化</strong><p>长期最好，但你当前 npm 网络不稳定，会再次卡依赖安装。</p></div>
+      </section>
+    </main>
+  </body>
+</html>

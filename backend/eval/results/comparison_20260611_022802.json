@@ -1,0 +1,423 @@
+{
+  "timestamp": "2026-06-11T02:28:02.307678",
+  "pdf": "C:\\Users\\25222\\Desktop\\ICAIT论文\\最终\\Intelligent Fault Diagnosis for Belt Conveyors Using DAS Data and Grayscale Images.pdf",
+  "docx": "C:\\Users\\25222\\Desktop\\周报\\2026\\6.1周报传感.docx",
+  "chunk_count": 35,
+  "docx_chunk_count": 5,
+  "summary": {
+    "dense": {
+      "recall5": 0.37777777777777777,
+      "recall10": 0.6222222222222222,
+      "mrr": 0.611111111111111,
+      "latency_ms": 740.5
+    },
+    "hybrid": {
+      "recall5": 0.37777777777777777,
+      "recall10": 0.6722222222222222,
+      "mrr": 0.6071428571428571,
+      "latency_ms": 751.5
+    }
+  },
+  "details": [
+    {
+      "case_id": "q1_problem",
+      "question": "What is the main research problem addres",
+      "relevant_count": 10,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:17"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:17"
+      ],
+      "dense_recall5": 0.0,
+      "dense_recall10": 0.1,
+      "dense_mrr": 0.16666666666666666,
+      "hybrid_recall5": 0.0,
+      "hybrid_recall10": 0.2,
+      "hybrid_mrr": 0.14285714285714285,
+      "hit_change": "+0.00",
+      "dense_ms": 691,
+      "hybrid_ms": 775,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 30,
+        "merged_count": 32,
+        "from_both": 27,
+        "dense_only": 2,
+        "bm25_only": 1
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q2_method",
+      "question": "What method does this paper propose? MSA",
+      "relevant_count": 4,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:1",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:31",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:16"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:1",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:31",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:16"
+      ],
+      "dense_recall5": 0.75,
+      "dense_recall10": 1.0,
+      "dense_mrr": 0.5,
+      "hybrid_recall5": 0.75,
+      "hybrid_recall10": 1.0,
+      "hybrid_mrr": 0.5,
+      "hit_change": "+0.00",
+      "dense_ms": 713,
+      "hybrid_ms": 713,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 26,
+        "merged_count": 30,
+        "from_both": 26,
+        "dense_only": 4,
+        "bm25_only": 0
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q3_das_to_image",
+      "question": "How does the paper convert DAS data to g",
+      "relevant_count": 12,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:13",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:7"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:13",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:7"
+      ],
+      "dense_recall5": 0.4166666666666667,
+      "dense_recall10": 0.8333333333333334,
+      "dense_mrr": 1.0,
+      "hybrid_recall5": 0.4166666666666667,
+      "hybrid_recall10": 0.8333333333333334,
+      "hybrid_mrr": 1.0,
+      "hit_change": "+0.00",
+      "dense_ms": 748,
+      "hybrid_ms": 752,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 30,
+        "merged_count": 31,
+        "from_both": 28,
+        "dense_only": 1,
+        "bm25_only": 1
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q4_experiment",
+      "question": "What experimental results are reported? ",
+      "relevant_count": 5,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:27",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:24",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:28",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:27",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:24",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:28",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25"
+      ],
+      "dense_recall5": 0.6,
+      "dense_recall10": 0.8,
+      "dense_mrr": 1.0,
+      "hybrid_recall5": 0.6,
+      "hybrid_recall10": 1.0,
+      "hybrid_mrr": 1.0,
+      "hit_change": "+0.00",
+      "dense_ms": 720,
+      "hybrid_ms": 777,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 18,
+        "merged_count": 32,
+        "from_both": 16,
+        "dense_only": 13,
+        "bm25_only": 1
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q5_contribution",
+      "question": "What are the main contributions of this ",
+      "relevant_count": 4,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:31",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:30",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:2",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:31",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:30",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:2",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:0"
+      ],
+      "dense_recall5": 0.5,
+      "dense_recall10": 1.0,
+      "dense_mrr": 1.0,
+      "hybrid_recall5": 0.5,
+      "hybrid_recall10": 1.0,
+      "hybrid_mrr": 1.0,
+      "hit_change": "+0.00",
+      "dense_ms": 829,
+      "hybrid_ms": 763,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 30,
+        "merged_count": 32,
+        "from_both": 28,
+        "dense_only": 1,
+        "bm25_only": 1
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q6_limitation",
+      "question": "What limitations or future work does the",
+      "relevant_count": 1,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:4",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:29",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:25",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5"
+      ],
+      "dense_recall5": 0.0,
+      "dense_recall10": 0.0,
+      "dense_mrr": 0.0,
+      "hybrid_recall5": 0.0,
+      "hybrid_recall10": 0.0,
+      "hybrid_mrr": 0.0,
+      "hit_change": "+0.00",
+      "dense_ms": 742,
+      "hybrid_ms": 729,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 29,
+        "merged_count": 32,
+        "from_both": 27,
+        "dense_only": 3,
+        "bm25_only": 0
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    },
+    {
+      "case_id": "q7_no_answer",
+      "question": "Does this paper discuss the authors' job",
+      "relevant_count": 0,
+      "dense_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:30",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:24",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:20"
+      ],
+      "hybrid_ids": [
+        "936866ec-06b1-4bc0-94b0-0e668779f065:15",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:30",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:5",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:24",
+        "936866ec-06b1-4bc0-94b0-0e668779f065:20"
+      ],
+      "dense_recall5": null,
+      "dense_recall10": null,
+      "dense_mrr": null,
+      "hybrid_recall5": null,
+      "hybrid_recall10": null,
+      "hybrid_mrr": null,
+      "hit_change": "-",
+      "dense_ms": 671,
+      "hybrid_ms": 701,
+      "fusion_stats": {
+        "dense_count": 30,
+        "bm25_count": 30,
+        "merged_count": 32,
+        "from_both": 28,
+        "dense_only": 2,
+        "bm25_only": 0
+      },
+      "dense_error": null,
+      "hybrid_error": null
+    }
+  ],
+  "docx_smoke": [
+    {
+      "query": "PDEA 相位微分 互相关 定位",
+      "hits": [
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:1",
+          "score": 0.6621376065218552,
+          "preview": "t), -sin(it)，再经LPF去除高频项得到  - 经反正切恢复出相位：  - PDEA：相位微分增强扰动起止端点的突变特征，主要是增强低频信号的定位  - 构造差分信号：  - 推出：  - 互相关估计t2，进而推算振动位置L：  "
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:0",
+          "score": 0.6193245798619884,
+          "preview": "周会报告（6月1日）  时间：2026年6月1日  汇报人：吕华洋  - 本周计划  - 理解孔王亮，朱果师兄的前向论文原理部分  - 调研前向传感多点定位的文章  - 执行情况  - [Localization Enhancement o"
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:3",
+          "score": 0.5916449926134075,
+          "preview": "，作者也没有对时域信号做什么特殊的处理，只采用了一个DCT降维的操作也只是为了降低复杂度，不过后面的网络结构设计可以学一下，之前看的论文都是预先知道事件的数量，然后用深度学习去做定位，这篇是事件数量未知，先通过一个模型输出事件数量再做定位。"
+        }
+      ],
+      "pipeline_meta": {
+        "pipeline": "hybrid+rerank",
+        "query_lang": "zh",
+        "corpus_lang": "zh",
+        "cross_language": false,
+        "query_type": "general",
+        "adaptive_weights": {
+          "dense": 0.8,
+          "bm25": 0.2
+        },
+        "dense_count": 5,
+        "bm25_chunks_loaded": 5,
+        "fusion_stats": {
+          "dense_count": 5,
+          "bm25_count": 5,
+          "merged_count": 5,
+          "from_both": 5,
+          "dense_only": 0,
+          "bm25_only": 0
+        },
+        "reranked_count": 5,
+        "dense_floor_count": 3,
+        "final_count": 3
+      }
+    },
+    {
+      "query": "AOM 频移 100MHz 150MHz",
+      "hits": [
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:1",
+          "score": 0.5749615863086148,
+          "preview": "t), -sin(it)，再经LPF去除高频项得到  - 经反正切恢复出相位：  - PDEA：相位微分增强扰动起止端点的突变特征，主要是增强低频信号的定位  - 构造差分信号：  - 推出：  - 互相关估计t2，进而推算振动位置L：  "
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:0",
+          "score": 0.49708949283751636,
+          "preview": "周会报告（6月1日）  时间：2026年6月1日  汇报人：吕华洋  - 本周计划  - 理解孔王亮，朱果师兄的前向论文原理部分  - 调研前向传感多点定位的文章  - 执行情况  - [Localization Enhancement o"
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:2",
+          "score": 0.4908689673485724,
+          "preview": "动最高频率），取f1=100 MHz、f2=150 MHz，间隔为50MHz；单路可用展宽25 MHz。当目标最高振动频率为fM=100 kHz时：h=124rad，  - 因此可支持目标振动频率达到100kHz，最大幅值约 124rad。"
+        }
+      ],
+      "pipeline_meta": {
+        "pipeline": "hybrid+rerank",
+        "query_lang": "en",
+        "corpus_lang": "zh",
+        "cross_language": true,
+        "query_type": "general",
+        "adaptive_weights": {
+          "dense": 0.94,
+          "bm25": 0.06
+        },
+        "dense_count": 5,
+        "bm25_chunks_loaded": 5,
+        "fusion_stats": {
+          "dense_count": 5,
+          "bm25_count": 3,
+          "merged_count": 5,
+          "from_both": 3,
+          "dense_only": 2,
+          "bm25_only": 0
+        },
+        "reranked_count": 5,
+        "dense_floor_count": 3,
+        "final_count": 3
+      }
+    },
+    {
+      "query": "下一步 双振动定位 频率分离",
+      "hits": [
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:2",
+          "score": 0.7109204271628667,
+          "preview": "动最高频率），取f1=100 MHz、f2=150 MHz，间隔为50MHz；单路可用展宽25 MHz。当目标最高振动频率为fM=100 kHz时：h=124rad，  - 因此可支持目标振动频率达到100kHz，最大幅值约 124rad。"
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:1",
+          "score": 0.6584686189634512,
+          "preview": "t), -sin(it)，再经LPF去除高频项得到  - 经反正切恢复出相位：  - PDEA：相位微分增强扰动起止端点的突变特征，主要是增强低频信号的定位  - 构造差分信号：  - 推出：  - 互相关估计t2，进而推算振动位置L：  "
+        },
+        {
+          "chunk_id": "86718148-7309-42f8-a6fd-cd2f3cccf456:4",
+          "score": 0.637744886611627,
+          "preview": "N来先预测事件数量，其他东西基本一致。  - 启发：是否可以采用一个粗定位+一个精细定位的模型，即先定位到大致区段，然后再通过放大该区间的信号，通过精细模型再进行精细定位？  - 下周计划  - 前向数据采集实验开展  - 前向传感工作调研"
+        }
+      ],
+      "pipeline_meta": {
+        "pipeline": "hybrid+rerank",
+        "query_lang": "zh",
+        "corpus_lang": "zh",
+        "cross_language": false,
+        "query_type": "general",
+        "adaptive_weights": {
+          "dense": 0.8,
+          "bm25": 0.2
+        },
+        "dense_count": 5,
+        "bm25_chunks_loaded": 5,
+        "fusion_stats": {
+          "dense_count": 5,
+          "bm25_count": 5,
+          "merged_count": 5,
+          "from_both": 5,
+          "dense_only": 0,
+          "bm25_only": 0
+        },
+        "reranked_count": 5,
+        "dense_floor_count": 3,
+        "final_count": 3
+      }
+    }
+  ]
+}

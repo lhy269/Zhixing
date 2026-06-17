@@ -95,6 +95,18 @@ class PaperIndexService:
         logger.info(f"删除旧 chunks: paper_id={paper_id}")
         self.chunk_repo.delete_by_paper_id(paper_id)
 
+        reset_result = chunk_embedder_tool.run(
+            paper_id=paper_id,
+            workspace_id=paper.workspace_id,
+            chunks=[],
+            reset_collection=True,
+        )
+        if not reset_result.success:
+            return {
+                "success": False,
+                "error": f"Vector reset failed: {reset_result.error}",
+            }
+
         # 4. 流式处理：PDF → chunks → DB → embedding
         total_chunks = 0
         batch_count = 0
@@ -152,6 +164,7 @@ class PaperIndexService:
                     paper_id=paper_id,
                     workspace_id=paper.workspace_id,
                     chunks=batch_chunks,
+                    reset_collection=False,
                 )
 
                 if not embed_result.success:

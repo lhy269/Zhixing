@@ -1,10 +1,11 @@
 """
 知行工作台 LLM API 封装模块
 
-统一封装 LLM API 调用，支持 mimo-v2.5-pro 和 OpenAI 切换。
+统一封装 LLM API 调用，支持 DeepSeek、MiniMax、mimo 和 OpenAI-compatible 接口。
 """
 
 from typing import List, Dict, Any, Optional
+import httpx
 from openai import OpenAI
 from .config import settings
 
@@ -12,15 +13,15 @@ from .config import settings
 class LLMClient:
     """LLM API 客户端"""
 
-    def __init__(self, provider: str = "mimo"):
+    def __init__(self, provider: Optional[str] = None):
         """
         初始化 LLM 客户端
 
         Args:
-            provider: 提供商名称，可选 "mimo" 或 "openai"
+            provider: 提供商名称，可选 "deepseek"、"minimax"、"mimo" 或 "openai"；为空时使用 settings.LLM_PROVIDER。
         """
-        self.provider = provider
         config = settings.get_llm_config(provider)
+        self.provider = config["provider"]
 
         self.client = OpenAI(
             api_key=config["api_key"],
@@ -55,7 +56,9 @@ class LLMClient:
                 max_tokens=max_tokens,
                 **kwargs
             )
-            return response.choices[0].message.content
+            message = response.choices[0].message
+            content = message.content or getattr(message, "reasoning_content", None)
+            return content or ""
         except Exception as e:
             raise Exception(f"LLM API 调用失败 ({self.provider}): {str(e)}")
 
@@ -102,6 +105,8 @@ class EmbeddingClient:
     def __init__(self):
         """初始化 Embedding 客户端"""
         config = settings.get_embedding_config()
+        self.api_key = config["api_key"]
+        self.base_url = config["base_url"].rstrip("/")
 
         self.client = OpenAI(
             api_key=config["api_key"],
@@ -120,6 +125,9 @@ class EmbeddingClient:
             List[float]: 向量列表
         """
         try:
+            if self.model == "qwen3-vl-embedding":
+                return self._embed_qwen3_vl(text)
+
             response = self.client.embeddings.create(
                 model=self.model,
                 input=text,
@@ -139,6 +147,9 @@ class EmbeddingClient:
             List[List[float]]: 向量列表的列表
         """
         try:
+            if self.model == "qwen3-vl-embedding":
+                return [self._embed_qwen3_vl(text) for text in texts]
+
             response = self.client.embeddings.create(
                 model=self.model,
                 input=texts,
@@ -147,17 +158,45 @@ class EmbeddingClient:
         except Exception as e:
             raise Exception(f"Embedding API 批量调用失败: {str(e)}")
 
+    def _embed_qwen3_vl(self, text: str) -> List[float]:
+        """Call DashScope's native multimodal embedding endpoint for qwen3-vl-embedding."""
+        url = "https://dashscope.aliyuncs.com/api/v1/services/embeddings/multimodal-embedding/multimodal-embedding"
+        response = httpx.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": self.model,
+                "input": {"contents": [{"text": text}]},
+                "parameters": {"enable_fusion": True},
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        data = response.json()
+        embeddings = data.get("output", {}).get("embeddings", [])
+        if not embeddings:
+            raise Exception(f"DashScope qwen3-vl-embedding 返回空向量: {data}")
+        embedding = embeddings[0].get("embedding")
+        if not embedding:
+            raise Exception(f"DashScope qwen3-vl-embedding 响应缺少 embedding: {data}")
+        return embedding
+
 
 class VisionClient:
     """视觉模型客户端，用于处理图片/图表"""
 
     def __init__(self):
         """初始化视觉模型客户端"""
+        config = settings.get_llm_config(settings.VISION_PROVIDER)
+        self.provider = config["provider"]
         self.client = OpenAI(
-            api_key=settings.MIMO_API_KEY,
-            base_url=settings.MIMO_BASE_URL,
+            api_key=config["api_key"],
+            base_url=config["base_url"],
         )
-        self.model = settings.MIMO_VISION_MODEL
+        self.model = config["model"]
 
     def describe_image(self, image_path: str, prompt: str = None) -> str:
         """
@@ -252,6 +291,6 @@ class VisionClient:
 
 
 # 创建全局客户端实例
-llm_client = LLMClient(provider="mimo")
+llm_client = LLMClient()
 embedding_client = EmbeddingClient()
 vision_client = VisionClient()

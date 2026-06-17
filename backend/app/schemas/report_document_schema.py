@@ -18,6 +18,8 @@ class ReportDocumentCreateRequest(BaseModel):
     template_id: Optional[str] = Field(None, description="模板 ID")
     title: str = Field(default="项目汇报", description="文档标题")
     requirements: str = Field(default="", description="额外需求")
+    work_summary: str = Field(default="", description="用户补充的本阶段工作说明")
+    use_writing_style: bool = Field(default=True, description="是否使用写作风格画像")
 
 
 class ReportDocumentResponse(BaseModel):

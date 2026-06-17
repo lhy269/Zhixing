@@ -1,0 +1,11 @@
+{
+  "name": "zhixing-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "build": "node scripts/build.js",
+    "test": "node --test src/api/client.test.js src/api/copilot.test.js src/utils/evidence.test.js src/utils/paperStatus.test.js src/utils/report.test.js src/utils/planning.test.js src/utils/writingStyle.test.js"
+  }
+}

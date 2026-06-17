@@ -81,7 +81,7 @@ class CodeContextService:
                 key_files=key_files or [],
                 description=description,
                 analysis_result=analysis_result,
-                model_name=settings.MIMO_MODEL,
+                model_name=settings.get_llm_config()["model"],
             )
             self.context_repo.create(context)
             self.db.commit()

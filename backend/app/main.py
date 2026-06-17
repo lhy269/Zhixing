@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.config import settings
 from .db.session import engine
 from .db.base import Base
-from .api.routes import workspace_routes, paper_routes, agent_routes, chunk_routes, paper_note_routes, conversation_routes, paper_qa_routes, workflow_routes, alignment_routes, task_routes, code_context_routes, code_plan_routes, template_routes, report_routes, memory_routes
+from .api.routes import workspace_routes, paper_routes, agent_routes, chunk_routes, paper_note_routes, conversation_routes, paper_qa_routes, workflow_routes, alignment_routes, task_routes, code_context_routes, code_plan_routes, template_routes, report_routes, memory_routes, writing_style_routes, knowledge_routes, wiki_routes, replay_routes, report_composer_routes, skill_routes, copilot_routes
 
 
 # 创建 FastAPI 应用
@@ -46,6 +46,13 @@ app.include_router(code_plan_routes.router)
 app.include_router(template_routes.router)
 app.include_router(report_routes.router)
 app.include_router(memory_routes.router)
+app.include_router(writing_style_routes.router)
+app.include_router(knowledge_routes.router)
+app.include_router(wiki_routes.router)
+app.include_router(replay_routes.router)
+app.include_router(report_composer_routes.router)
+app.include_router(skill_routes.router)
+app.include_router(copilot_routes.router)
 
 
 @app.on_event("startup")
@@ -103,8 +110,10 @@ async def health_check():
 async def get_config():
     """获取当前配置（调试用）"""
     return {
-        "llm_provider": "mimo",
-        "llm_model": settings.MIMO_MODEL,
+        "llm_provider": settings.LLM_PROVIDER,
+        "llm_model": settings.get_llm_config()["model"],
+        "vision_provider": settings.VISION_PROVIDER,
+        "vision_model": settings.get_llm_config(settings.VISION_PROVIDER)["model"],
         "embedding_model": settings.EMBEDDING_MODEL,
         "database": settings.DATABASE_URL,
     }

@@ -301,5 +301,64 @@ class Supervisor:
             raise
 
 
+    def run_qa_workflow(
+        self,
+        question: str,
+        workspace_id: str = "default",
+        source_ids: list = None,
+        requirements: str = "",
+        top_k: int = 10,
+        use_hierarchical: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        通过显式 Agentic RAG Workflow 执行 QA。
+
+        走 plan → retrieve → verify → generate → check citations 全流程。
+
+        Args:
+            question: 用户问题
+            workspace_id: 工作区 ID
+            source_ids: 限定知识源
+            requirements: 额外要求
+            top_k: 检索数量
+            use_hierarchical: 是否启用三段式 hierarchical
+
+        Returns:
+            {
+                "success": bool,
+                "agent_run_id": str,
+                "answer": str,
+                "evidence_pack": dict,
+                "citation_map": dict,
+                "gate_verdict": str,
+                "steps": list[dict],
+                "total_latency_ms": int,
+            }
+        """
+        from ..db.session import SessionLocal
+        from ..core.vector_store_factory import get_vector_store
+        from .workflow import AgenticRAGWorkflow
+
+        db = SessionLocal()
+        try:
+            vector_store = get_vector_store()
+            workflow = AgenticRAGWorkflow(
+                vector_store=vector_store,
+                db_session_factory=SessionLocal,
+            )
+            result = workflow.run(
+                question=question,
+                workspace_id=workspace_id,
+                source_ids=source_ids,
+                requirements=requirements,
+                top_k=top_k,
+                use_hierarchical=use_hierarchical,
+                db_session=db,
+            )
+            return result
+        finally:
+            db.close()
+
+
 # 创建全局实例
 supervisor = Supervisor()

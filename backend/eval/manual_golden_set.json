@@ -1,0 +1,116 @@
+{
+  "_schema": "1.0",
+  "_description": "人工标注的 RAG 评估 Golden Set。匹配条件(conditions)用于在运行时定位相关 chunks，不依赖 chunk_id。",
+  "_annotation_method": "manual",
+  "_paper": "Intelligent Fault Diagnosis for Belt Conveyors Using DAS Data and Grayscale Images",
+  "_annotator_notes": "逐 chunk 人工阅读后标注。chunk_0(标题+摘要)不设泛化关键词防止所有 query 都命中。",
+
+  "cases": [
+    {
+      "case_id": "q1_problem",
+      "question_en": "What is the main research problem addressed in this paper?",
+      "question_cn": "这篇论文研究的主要问题是什么？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "前 4 个 chunk（abstract + intro）中使用宽泛关键词匹配",
+          "section_contains": [],
+          "content_keywords": ["fault", "diagnosis", "belt", "conveyor"],
+          "min_keyword_hits": 3,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q2_method",
+      "question_en": "What method does this paper propose? MSAL-CNN architecture?",
+      "question_cn": "这篇论文提出的方法是什么？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "Method/Architecture 关键词（放宽到 content）",
+          "section_contains": [],
+          "content_keywords": ["MSAL", "CNN", "attention", "convolution", "network"],
+          "min_keyword_hits": 3,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q3_das_to_image",
+      "question_en": "How does the paper convert DAS data to grayscale images?",
+      "question_cn": "论文如何把 DAS 数据转换为灰度图像？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "DAS 到灰度图像的转换过程 — 关键词覆盖",
+          "section_contains": [],
+          "content_keywords": ["grayscale", "image", "DAS", "pixel", "segment", "transform"],
+          "min_keyword_hits": 3,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q4_experiment",
+      "question_en": "What experimental results are reported? Accuracy comparison?",
+      "question_cn": "论文中的实验或诊断效果如何？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "实验结果 — 数字 + 方法名关键词",
+          "section_contains": [],
+          "content_keywords": ["accuracy", "98", "93", "SVM", "comparison", "result"],
+          "min_keyword_hits": 3,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q5_contribution",
+      "question_en": "What are the main contributions of this paper?",
+      "question_cn": "这篇论文的主要贡献是什么？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "贡献/创新描述",
+          "section_contains": [],
+          "content_keywords": ["contribution", "novel", "framework", "propose", "advantage"],
+          "min_keyword_hits": 2,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q6_limitation",
+      "question_en": "What limitations or future work does the paper discuss?",
+      "question_cn": "这篇论文有什么局限或未来工作？",
+      "expect_no_answer": false,
+      "relevant_conditions": [
+        {
+          "_note": "局限/未来工作",
+          "section_contains": [],
+          "content_keywords": ["future", "limitation", "improve", "challenge", "drawback"],
+          "min_keyword_hits": 2,
+          "min_chunks": 2
+        }
+      ]
+    },
+    {
+      "case_id": "q7_no_answer",
+      "question_en": "Does this paper discuss the authors' job hunting plans?",
+      "question_cn": "这篇论文是否讨论了作者的求职计划？",
+      "expect_no_answer": true,
+      "relevant_conditions": [],
+      "_annotation": "应拒答，所有 chunk 都不相关"
+    }
+  ],
+
+  "eval_metadata": {
+    "total_cases": 7,
+    "no_answer_cases": ["q7_no_answer"],
+    "expected_min_relevant_per_case": 2,
+    "last_reviewed": "2026-06-10",
+    "review_status": "initial_manual_annotation"
+  }
+}
